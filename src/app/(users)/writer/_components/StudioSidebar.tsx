@@ -227,7 +227,20 @@ export function StudioSidebar({ writer }: { writer: StudioWriter }) {
 
   const Footer = () => (
     <div className="grid gap-2 border-t border-[var(--admin-line)] p-3">
-      {writer.slug && <ShareLink slug={writer.slug} />}
+      {writer.slug && (
+        <>
+          <ShareLink
+            title="Convidar para o site"
+            url={`https://${writer.slug}.${baseDomain}/reader/register`}
+            display={`${writer.slug}.${baseDomain}`}
+          />
+          <ShareLink
+            title="Convidar para o app"
+            url={`https://${baseDomain}/e/${writer.slug}`}
+            display={`${baseDomain}/e/${writer.slug}`}
+          />
+        </>
+      )}
       <div className="flex items-center gap-3 px-2 py-1">
         <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#e3ddd1] text-[13px] font-semibold text-[var(--liquid-ink)]">
           {writer.name.charAt(0).toUpperCase() || "E"}
@@ -309,10 +322,12 @@ export function StudioSidebar({ writer }: { writer: StudioWriter }) {
 
 const baseDomain = process.env.NEXT_PUBLIC_BASE_DOMAIN || "devotionalapp.com.br";
 
-/** Link de cadastro dos leitores, sempre à mão para compartilhar. */
-function ShareLink({ slug }: { slug: string }) {
+/**
+ * Links de cadastro dos leitores, sempre à mão para compartilhar. O do app abre o cadastro
+ * já com o escritor escolhido (ou leva à loja e guarda o escritor para a primeira abertura).
+ */
+function ShareLink({ title, url, display }: { title: string; url: string; display: string }) {
   const [copied, setCopied] = useState(false);
-  const url = `https://${slug}.${baseDomain}/reader/register`;
 
   const copy = () => {
     navigator.clipboard.writeText(url).then(() => {
@@ -330,11 +345,9 @@ function ShareLink({ slug }: { slug: string }) {
     >
       <span className="min-w-0 flex-1 leading-tight">
         <span className="block text-[12.5px] font-semibold text-[var(--liquid-ink)]">
-          {copied ? "Link copiado" : "Convidar leitores"}
+          {copied ? "Link copiado" : title}
         </span>
-        <span className="block truncate text-[11px] text-[var(--liquid-muted)]">
-          {slug}.{baseDomain}
-        </span>
+        <span className="block truncate text-[11px] text-[var(--liquid-muted)]">{display}</span>
       </span>
       {copied ? (
         <Check className="size-4 shrink-0 text-[var(--admin-good)]" aria-hidden />

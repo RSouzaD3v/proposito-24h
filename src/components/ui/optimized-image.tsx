@@ -1,13 +1,13 @@
 import Image from "next/image";
 
 /** Deve acompanhar `images.remotePatterns` em next.config.ts. */
-const OPTIMIZED_HOST = "proposito24h-bucket.s3.us-east-1.amazonaws.com";
+const OPTIMIZED_HOSTS = new Set(["cdn.devotionalapp.com.br", "proposito24h-bucket.s3.us-east-1.amazonaws.com"]);
 
 function canOptimize(src: string) {
   if (src.startsWith("/")) return !src.startsWith("//");
   try {
     const url = new URL(src);
-    return url.protocol === "https:" && url.host === OPTIMIZED_HOST;
+    return url.protocol === "https:" && OPTIMIZED_HOSTS.has(url.host);
   } catch {
     return false;
   }
