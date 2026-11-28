@@ -1,18 +1,21 @@
 "use client";
 
-import { useEffect } from "react";
-import { AudioLines, Bird, Check, CloudRain, Cross, Droplets, Guitar, Info, Leaf, Loader2, Music, Music4, Pause, Piano, Play, Volume1, VolumeX, Waves, Wind, X, type LucideIcon } from "lucide-react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { AudioLines, Bird, Check, CloudRain, Cross, Droplets, Guitar, Info, Leaf, Loader2, Lock, Music, Music4, Pause, Piano, Play, Volume1, VolumeX, Waves, Wind, X, type LucideIcon } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
+import { atmosphereIcon } from "@/lib/atmosphere/icons";
 import {
-  ATMOSPHERE_SOUNDS,
   AtmosphereCategory,
   AtmosphereSound,
   CATEGORIES,
   describeAtmosphere,
   hydrateAtmosphere,
+  refreshAtmosphereSounds,
   selectSound,
   setAtmosphereVolume,
+  soundsOf,
   toggleAtmosphere,
   useAtmosphere,
 } from "@/lib/atmosphere/engine";
@@ -52,19 +55,21 @@ function Waveform({ active, mirror }: { active: boolean; mirror?: boolean }) {
 }
 
 function SoundTile({ sound, selected, onSelect }: { sound: AtmosphereSound; selected: boolean; onSelect: () => void }) {
-  const available = sound.src != null;
-  const Icon = SOUND_ICON[sound.id] ?? Music;
+  const locked = !!sound.locked;
+  const available = sound.src != null || locked;
+  const Icon = sound.extra ? atmosphereIcon(sound.icon) : (SOUND_ICON[sound.id] ?? Music);
   return (
     <button
       type="button"
-      role="checkbox"
-      aria-checked={selected}
+      role={locked ? "button" : "checkbox"}
+      aria-checked={locked ? undefined : selected}
       disabled={!available}
       onClick={onSelect}
-      aria-label={available ? sound.label : `${sound.label}, em breve`}
+      aria-label={locked ? `${sound.label}, exclusivo para assinantes` : available ? sound.label : `${sound.label}, em breve`}
       className={cn(
         "relative flex h-[120px] w-[104px] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-2xl border-[1.5px] border-white/15 p-2 text-white transition-transform outline-none focus-visible:ring-2 focus-visible:ring-[#9fe29a]",
         available ? "cursor-pointer hover:scale-[1.03] active:scale-[0.98]" : "cursor-not-allowed opacity-45",
+        locked && "opacity-75",
         selected && "border-[2.5px] border-[#9fe29a]",
       )}
       style={{ backgroundImage: `linear-gradient(to bottom, transparent 35%, rgb(0 0 0 / 0.55)), linear-gradient(to bottom, ${sound.colors[0]}, ${sound.colors[1]})` }}
@@ -72,6 +77,11 @@ function SoundTile({ sound, selected, onSelect }: { sound: AtmosphereSound; sele
       <Icon className="absolute top-5 left-1/2 size-8 -translate-x-1/2 text-white/90" strokeWidth={1.6} />
       <span className="text-center text-[12.5px] leading-4 font-semibold">{sound.label}</span>
       {!available && <span className="absolute top-1.5 left-1.5 rounded-full bg-black/55 px-1.5 py-0.5 text-[9.5px] font-bold tracking-wide text-[#f4efe4]">Em breve</span>}
+      {locked && (
+        <span className="absolute top-1.5 left-1.5 flex items-center gap-1 rounded-full bg-black/55 px-1.5 py-0.5 text-[9.5px] font-bold tracking-wide text-[#f4efe4]">
+          <Lock className="size-2.5" aria-hidden /> Assinantes
+        </span>
+      )}
       {selected && (
         <span className="absolute top-1.5 right-1.5 flex size-[22px] items-center justify-center rounded-full bg-[#9fe29a] text-[#0d2414]">
           <Check className="size-3.5" strokeWidth={3} />
@@ -86,10 +96,17 @@ export function AtmosphereDialog({ open, onOpenChange }: { open: boolean; onOpen
   const atmosphere = useAtmosphere();
   const description = describeAtmosphere(atmosphere);
   const hasSelection = description.length > 0;
+  const [lockedSound, setLockedSound] = useState<string | null>(null);
 
   useEffect(() => {
     hydrateAtmosphere();
   }, []);
+
+  // A cada abertura: o escritor pode ter liberado um som ou o leitor pode ter assinado.
+  useEffect(() => {
+    if (open) void refreshAtmosphereSounds();
+    else setLockedSound(null);
+  }, [open]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -120,8 +137,13 @@ export function AtmosphereDialog({ open, onOpenChange }: { open: boolean; onOpen
                 {title}
               </h3>
               <div className="-mx-5 flex snap-x gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none]">
-                {ATMOSPHERE_SOUNDS[key].map((sound) => (
-                  <SoundTile key={sound.id} sound={sound} selected={atmosphere[key] === sound.id} onSelect={() => selectSound(key, sound.id)} />
+                {soundsOf(key, atmosphere.extras).map((sound) => (
+                  <SoundTile
+                    key={sound.id}
+                    sound={sound}
+                    selected={atmosphere[key] === sound.id}
+                    onSelect={() => (sound.locked ? setLockedSound(sound.label) : selectSound(key, sound.id))}
+                  />
                 ))}
               </div>
               <div className={cn("flex items-center gap-3", !atmosphere[key] && "opacity-50")}>
@@ -141,6 +163,21 @@ export function AtmosphereDialog({ open, onOpenChange }: { open: boolean; onOpen
         })}
 
         <div className="flex flex-col gap-4 px-5 pb-5">
+          {lockedSound && (
+            <div role="status" className="flex items-center gap-3 rounded-2xl border border-[#9fe29a]/30 bg-[#9fe29a]/10 px-4 py-3 text-[13.5px]">
+              <Lock className="size-4 shrink-0 text-[#9fe29a]" aria-hidden />
+              <p className="flex-1">
+                <strong className="font-semibold">{lockedSound}</strong> é exclusivo para assinantes.
+              </p>
+              <Link
+                href="/reader/area/subscription"
+                onClick={() => onOpenChange(false)}
+                className="shrink-0 rounded-full bg-[#9fe29a] px-3 py-1.5 text-[13px] font-semibold text-[#0d2414] transition-opacity hover:opacity-90"
+              >
+                Assinar
+              </Link>
+            </div>
+          )}
           <div className="reader-scene-olive relative flex flex-col items-center gap-1 overflow-hidden rounded-3xl border border-white/10 px-4 py-5 text-center">
             <div className="absolute inset-0 bg-[#08140e]/45" />
             <AudioLines className="relative size-6" />

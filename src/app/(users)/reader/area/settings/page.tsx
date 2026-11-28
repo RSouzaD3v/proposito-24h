@@ -6,6 +6,7 @@ import { ChangePassword } from "@/components/settings/ChangePassword";
 import { SettingsGroup, SettingsLink } from "@/components/settings/SettingsList";
 import { SignOutButton } from "@/components/settings/SignOutButton";
 import { ThemeSwitch } from "./_components/ThemeSwitch";
+import { ReplayTourButton } from "../_components/tour/ReplayTourButton";
 
 function initials(name: string | null, email: string) {
   const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
@@ -66,6 +67,7 @@ export default async function SettingsPage() {
 
         <SettingsGroup title="Ajuda">
           <SettingsLink href="/docs/leitor" icon={CircleHelp} title="Central de ajuda" description="Guias rápidos de uso" />
+          <ReplayTourButton />
         </SettingsGroup>
 
         <SignOutButton />

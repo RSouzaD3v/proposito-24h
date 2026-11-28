@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { useState } from "react";
 import {
+  AudioLines,
   BarChart3,
   Banknote,
   CreditCard,
@@ -62,6 +63,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
       { href: "/admin/game", label: "Game", icon: Gamepad2 },
       { href: "/admin/quiz", label: "Quiz", icon: ListChecks },
       { href: "/admin/widget", label: "Widget", icon: Smartphone },
+      { href: "/admin/sounds", label: "Sons", icon: AudioLines },
     ],
   },
 ];

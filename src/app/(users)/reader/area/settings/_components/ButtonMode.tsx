@@ -12,6 +12,7 @@ export const ButtonMode = () => {
         <button
             type="button"
             onClick={changeMode}
+            data-tour="theme"
             className={[
                 "flex size-9 items-center justify-center rounded-full text-[var(--reader-gold)] transition hover:bg-[var(--muted)]",
             ].join(" ")}

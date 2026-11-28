@@ -26,7 +26,7 @@ export function WeekDayFilter() {
   }
 
   return (
-    <div className="grid grid-cols-7 gap-1.5">
+    <div className="grid grid-cols-7 gap-1.5" data-tour="week">
       {Array.from({ length: 7 }, (_, index) => {
         const day = addDays(weekStart, index);
         const selectable = isSameDay(day, today) || isSameDay(day, yesterday);

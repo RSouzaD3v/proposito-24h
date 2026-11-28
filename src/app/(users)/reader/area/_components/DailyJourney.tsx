@@ -32,7 +32,7 @@ export function DailyJourney({ steps }: { steps: Step[] }) {
   const percent = available.length ? Math.round((done / available.length) * 100) : 0;
 
   return (
-    <section aria-labelledby="daily-journey">
+    <section aria-labelledby="daily-journey" data-tour="journey-today">
       <div className="mb-3 flex items-end justify-between gap-4">
         <div>
           <p className="reader-eyebrow">Passo a passo</p>

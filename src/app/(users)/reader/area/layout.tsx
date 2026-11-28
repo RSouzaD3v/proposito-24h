@@ -16,6 +16,7 @@ import { MenuPainel } from "./_components/MenuPainel";
 import TeacherBibleAI from "@/components/TeacherBibleAi";
 import { TrackAccess } from "@/components/TrackAccess";
 import { WriterShell } from "@/components/ui/writer-shell";
+import { ReaderTour } from "./_components/tour/ReaderTour";
 
 export default async function ReaderLayout({
   children,
@@ -62,6 +63,7 @@ export default async function ReaderLayout({
             <TeacherBibleAI />
           </div>
           <TrackAccess />
+          <ReaderTour />
         </WriterShell>
       </ThemeWriterProvider>
     </AuthReaderProvider>

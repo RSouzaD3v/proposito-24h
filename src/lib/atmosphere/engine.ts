@@ -17,8 +17,14 @@ export interface AtmosphereSound {
   label: string;
   /** Gradiente do cartão. */
   colors: [string, string];
-  /** `null` enquanto o áudio não foi gravado: o cartão aparece como "Em breve". */
+  /** `null` enquanto o áudio não foi gravado (cartão "Em breve") ou quando o leitor não tem acesso. */
   src: string | null;
+  /** Sons do admin: chave do ícone (lib/atmosphere/icons). Os fixos usam o ícone pelo `id`. */
+  icon?: string;
+  /** Som do admin que o escritor deixou só para assinantes e o leitor ainda não tem acesso. */
+  locked?: boolean;
+  /** Veio do admin (CDN), não do pacote do site. */
+  extra?: boolean;
 }
 
 /** Para liberar um som "Em breve": coloque o mp3 em public/atmosphere/ e preencha o `src`. */
@@ -44,8 +50,14 @@ export const CATEGORIES: { key: AtmosphereCategory; title: string }[] = [
   { key: "nature", title: "Sons da criação" },
 ];
 
+/** Fixos primeiro; os do admin entram depois, na ordem definida no painel. */
+export function soundsOf(category: AtmosphereCategory, extras: AtmosphereState["extras"] = state.extras) {
+  return [...ATMOSPHERE_SOUNDS[category], ...extras[category]];
+}
+
 export function findSound(category: AtmosphereCategory, id: string | null | undefined) {
-  return ATMOSPHERE_SOUNDS[category].find((sound) => sound.id === id && sound.src != null) ?? null;
+  if (!id) return null;
+  return soundsOf(category).find((sound) => sound.id === id && sound.src != null && !sound.locked) ?? null;
 }
 
 export interface AtmosphereState {
@@ -55,6 +67,8 @@ export interface AtmosphereState {
   playing: boolean;
   /** Algum som ainda está sendo baixado. */
   loading: boolean;
+  /** Sons enviados pelo admin, já com o cadeado calculado para este leitor. */
+  extras: Record<AtmosphereCategory, AtmosphereSound[]>;
 }
 
 const STORAGE_KEY = "atmosphere.config";
@@ -65,7 +79,14 @@ const FADE_IN = 1.4;
 const FADE_OUT = 0.6;
 const FADE_SWAP = 0.35;
 
-const DEFAULT_STATE: AtmosphereState = { instrumental: null, nature: null, volumes: { instrumental: 0.4, nature: 0.7 }, playing: false, loading: false };
+const DEFAULT_STATE: AtmosphereState = {
+  instrumental: null,
+  nature: null,
+  volumes: { instrumental: 0.4, nature: 0.7 },
+  playing: false,
+  loading: false,
+  extras: { instrumental: [], nature: [] },
+};
 let state: AtmosphereState = DEFAULT_STATE;
 const listeners = new Set<() => void>();
 
@@ -82,14 +103,18 @@ function emit(next: Partial<AtmosphereState>, persist = true) {
   }
 }
 
+/** Escolha salva que aponta para um som do admin ainda não carregado (fica guardada até a lista chegar). */
+const savedSelection: Partial<Record<AtmosphereCategory, string>> = {};
+
 let hydrated = false;
-/** Recupera a última combinação usada (sem começar a tocar). */
+/** Recupera a última combinação usada (sem começar a tocar) e busca os sons do admin. */
 export function hydrateAtmosphere() {
   if (hydrated || typeof window === "undefined") return;
   hydrated = true;
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}") as Partial<AtmosphereState>;
     const clamp = (value: unknown, fallback: number) => (typeof value === "number" && value >= 0 && value <= 1 ? value : fallback);
+    for (const key of KEYS) if (typeof saved[key] === "string") savedSelection[key] = saved[key] as string;
     emit(
       {
         instrumental: findSound("instrumental", saved.instrumental)?.id ?? null,
@@ -100,6 +125,70 @@ export function hydrateAtmosphere() {
     );
   } catch {
     // configuração antiga/corrompida: começa do zero
+  }
+  void refreshAtmosphereSounds();
+}
+
+interface ExtraSoundDto {
+  id: string;
+  label: string;
+  category: AtmosphereCategory;
+  icon: string;
+  colors: [string, string];
+  locked: boolean;
+  audioUrl: string | null;
+}
+
+let refreshing: Promise<void> | null = null;
+/**
+ * Busca os sons do admin (com o cadeado de acordo com a assinatura do leitor).
+ * Sem sessão ou sem rede, a tela mostra só os sons fixos.
+ */
+export function refreshAtmosphereSounds() {
+  if (typeof window === "undefined") return Promise.resolve();
+  refreshing ??= fetch("/api/v1/reader/atmosphere-sounds", { cache: "no-store", credentials: "same-origin" })
+    .then((response) => (response.ok ? (response.json() as Promise<{ items: ExtraSoundDto[] }>) : null))
+    .then((data) => {
+      if (data) applyExtras(data.items);
+    })
+    .catch(() => undefined)
+    .finally(() => {
+      refreshing = null;
+    });
+  return refreshing;
+}
+
+function applyExtras(items: ExtraSoundDto[]) {
+  const extras: AtmosphereState["extras"] = { instrumental: [], nature: [] };
+  for (const item of items) {
+    if (item.category !== "instrumental" && item.category !== "nature") continue;
+    extras[item.category].push({
+      id: item.id,
+      label: item.label,
+      colors: item.colors,
+      icon: item.icon,
+      src: item.audioUrl,
+      locked: item.locked,
+      extra: true,
+    });
+  }
+  emit({ extras }, false);
+
+  // Recupera a escolha salva que dependia desta lista; solta a que deixou de valer (som removido ou bloqueado).
+  const next: Partial<AtmosphereState> = {};
+  for (const key of KEYS) {
+    const current = state[key];
+    if (current && !findSound(key, current)) {
+      next[key] = null;
+      stopChannel(key);
+    } else if (!current && savedSelection[key] && findSound(key, savedSelection[key])) {
+      next[key] = savedSelection[key]!;
+    }
+    delete savedSelection[key];
+  }
+  if (Object.keys(next).length) {
+    emit(next);
+    if (state.playing && !KEYS.some((key) => state[key])) pause();
   }
 }
 
@@ -148,17 +237,31 @@ function audioContext() {
 }
 
 /**
+ * Sons do admin vêm do CDN, que só libera CORS para *.devotionalapp.com.br.
+ * Em domínio próprio do escritor, o fetch direto falha e o áudio passa pelo repasse do próprio site.
+ */
+async function fetchAudio(src: string) {
+  const download = async (url: string) => {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`Falha ao baixar ${src}`);
+    return response.arrayBuffer();
+  };
+  if (!/^https?:\/\//.test(src)) return download(src);
+  try {
+    return await download(src);
+  } catch {
+    return download(`/api/atmosphere-audio?src=${encodeURIComponent(src)}`);
+  }
+}
+
+/**
  * Baixa e decodifica o som. Os trechos de silêncio do início/fim (padding do mp3) ficam fora do loop,
  * para a volta não ter "buraco".
  */
 function loadBuffer(src: string) {
   let pending = buffers.get(src);
   if (!pending) {
-    pending = fetch(src)
-      .then((response) => {
-        if (!response.ok) throw new Error(`Falha ao baixar ${src}`);
-        return response.arrayBuffer();
-      })
+    pending = fetchAudio(src)
       .then((data) => audioContext().decodeAudioData(data))
       .then((buffer) => {
         const threshold = 0.0005;

@@ -22,6 +22,7 @@ export default function PlaySong() {
         aria-haspopup="dialog"
         aria-label={playing ? "Atmosfera Devocional tocando. Abrir" : "Abrir Atmosfera Devocional"}
         title="Atmosfera Devocional"
+        data-tour="atmosphere"
         className={[
           "flex size-9 items-center justify-center rounded-full transition-colors",
           playing ? "bg-[var(--liquid-accent)] text-[var(--liquid-on-accent)]" : "text-[var(--liquid-ink)] hover:bg-[var(--muted)]",

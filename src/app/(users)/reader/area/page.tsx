@@ -103,7 +103,7 @@ export default async function AreaReader({
         <WeekDayFilter />
         <DailyJourney steps={steps} />
 
-        <section aria-labelledby="explore">
+        <section aria-labelledby="explore" data-tour="explore">
           <p className="reader-eyebrow">Continue crescendo</p>
           <h2 id="explore" className="mb-4 mt-1 text-2xl">Explore</h2>
           <div className="grid grid-cols-2 gap-3">

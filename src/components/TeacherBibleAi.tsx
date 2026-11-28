@@ -120,6 +120,7 @@ export default function TeacherBibleAI({
             setOpen(true);
           }}
           aria-label="Abrir Chat bíblico"
+          data-tour="bible-chat"
         >
           <MessageCircle className="size-5" />
           <span className="hidden md:inline">Chat bíblico</span>

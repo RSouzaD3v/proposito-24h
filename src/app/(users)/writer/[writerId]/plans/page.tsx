@@ -1,6 +1,7 @@
 import { BackButton } from "@/components/ui/back-button";
 import { WriterShell } from "@/components/ui/writer-shell";
 import WriterPlansManager from "@/components/writer/WriterPlansManager";
+import { AtmosphereSoundsAccess } from "./_components/AtmosphereSoundsAccess";
 import { PainelControllerAccess } from "./_components/PainelControllerAccess";
 
 export default async function Page({ params }: { params: Promise<{ writerId: string }> }) {
@@ -21,6 +22,7 @@ export default async function Page({ params }: { params: Promise<{ writerId: str
       <div className="grid gap-10">
         <WriterPlansManager />
         <PainelControllerAccess writerId={writerId} />
+        <AtmosphereSoundsAccess />
       </div>
     </WriterShell>
   );

@@ -35,6 +35,7 @@ export const HeaderReader = ({
           <Link
             href="/reader/area/settings"
             aria-label="Abrir configurações"
+            data-tour="settings"
             className="flex size-11 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/15 font-semibold backdrop-blur-md transition-colors hover:bg-white/25"
           >
             {initial}
