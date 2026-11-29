@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Highlighter, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Highlighter, NotebookPen, Trash2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { BibleTopBar, VersionSwitch, surfaceClass } from "./BibleChrome";
 import { HIGHLIGHTS, biblePath, markClass, type BibleVersionCode } from "./bible-books";
 
-type Item = { abbrev: string; name: string; chapter: number; verse: number; color: string; text: string | null };
+type Item = { abbrev: string; name: string; chapter: number; verse: number; color: string; note: string | null; text: string | null };
 type Page = { page: number; pageSize: number; total: number; items: Item[] };
 
 export function BibleHighlightsPage({ version }: { version: BibleVersionCode }) {
@@ -53,7 +53,7 @@ export function BibleHighlightsPage({ version }: { version: BibleVersionCode }) 
         <VersionSwitch current={version} hrefFor={(code) => biblePath(code, "destaques")} />
       </BibleTopBar>
       <h1 className="text-[2rem] leading-tight text-[var(--liquid-ink)]">Meus destaques</h1>
-      <p className="mt-1 mb-6 text-sm text-[var(--liquid-muted)]">Versículos que você marcou, do mais recente ao mais antigo.</p>
+      <p className="mt-1 mb-6 text-sm text-[var(--liquid-muted)]">Versículos que você marcou e suas anotações, do mais recente ao mais antigo.</p>
 
       <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Filtrar por cor">
         {filters.map((item) => {
@@ -109,6 +109,12 @@ export function BibleHighlightsPage({ version }: { version: BibleVersionCode }) 
                     {item.text ?? "Texto indisponível nesta versão."}
                   </span>
                 </span>
+                {item.note && (
+                  <span className="mt-2 flex gap-1.5 border-l-2 border-[var(--reader-gold)] pl-2 text-sm leading-snug whitespace-pre-line text-[var(--liquid-muted)]">
+                    <NotebookPen className="mt-0.5 size-3.5 shrink-0 text-[var(--reader-gold)]" aria-label="Anotação" />
+                    {item.note}
+                  </span>
+                )}
               </Link>
               <button
                 type="button"

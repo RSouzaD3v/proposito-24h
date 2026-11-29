@@ -11,6 +11,7 @@ import {
   Copy,
   Eraser,
   Minus,
+  NotebookPen,
   Plus,
   Share2,
   Sparkles,
@@ -46,6 +47,7 @@ type Props = {
 };
 
 const FONT_SIZES = [16, 18, 20, 22, 24, 27];
+const NOTE_MAX = 1000;
 const iconButton =
   "grid size-9 shrink-0 place-items-center rounded-full text-[var(--liquid-ink)] transition hover:bg-[var(--muted)]";
 
@@ -56,6 +58,10 @@ export function ChapterReader({ version, book, chapter, chapters, verses, prev, 
   const [picker, setPicker] = useState(false);
   const [selected, setSelected] = useState<number[]>([]);
   const [highlights, setHighlights] = useState<Record<number, string>>({});
+  const [notes, setNotes] = useState<Record<number, string>>({});
+  // Anotação pessoal sobre a marcação: versículos sendo anotados e o texto em edição.
+  const [noteEditor, setNoteEditor] = useState<{ verses: number[]; text: string } | null>(null);
+  const [savingNote, setSavingNote] = useState(false);
   const [flash, setFlash] = useState<number | null>(null);
   const [speaking, setSpeaking] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
@@ -97,9 +103,10 @@ export function ChapterReader({ version, book, chapter, chapters, verses, prev, 
   useEffect(() => {
     fetch(`/api/v1/reader/bible/highlights/chapter?book=${encodeURIComponent(book.abbrev)}&chapter=${chapter}`)
       .then((res) => (res.ok ? res.json() : []))
-      .then((rows: { verse: number; color: string }[]) =>
-        setHighlights(Object.fromEntries(rows.map((row) => [row.verse, row.color]))),
-      )
+      .then((rows: { verse: number; color: string; note?: string | null }[]) => {
+        setHighlights(Object.fromEntries(rows.map((row) => [row.verse, row.color])));
+        setNotes(Object.fromEntries(rows.filter((row) => row.note).map((row) => [row.verse, row.note as string])));
+      })
       .catch(() => {});
   }, [book.abbrev, chapter]);
 
@@ -132,12 +139,19 @@ export function ChapterReader({ version, book, chapter, chapters, verses, prev, 
   const applyHighlight = useCallback(
     async (color: HighlightColor | null) => {
       const previous = highlights;
+      const previousNotes = notes;
       const updated = { ...highlights };
+      const updatedNotes = { ...notes };
       for (const verse of selected) {
         if (color) updated[verse] = color;
-        else delete updated[verse];
+        else {
+          // Remover o destaque apaga também a anotação dele.
+          delete updated[verse];
+          delete updatedNotes[verse];
+        }
       }
       setHighlights(updated);
+      setNotes(updatedNotes);
       setSelected([]);
       try {
         const res = await fetch("/api/v1/reader/bible/highlights", {
@@ -148,11 +162,55 @@ export function ChapterReader({ version, book, chapter, chapters, verses, prev, 
         if (!res.ok) throw new Error();
       } catch {
         setHighlights(previous);
+        setNotes(previousNotes);
         notify("Não foi possível salvar o destaque.");
       }
     },
-    [highlights, selected, book.abbrev, chapter],
+    [highlights, notes, selected, book.abbrev, chapter],
   );
+
+  const openNote = () => {
+    const existing = selected.map((verse) => notes[verse]).find(Boolean) ?? "";
+    setNoteEditor({ verses: [...selected].sort((a, b) => a - b), text: existing });
+  };
+
+  const saveNote = async (text: string | null) => {
+    if (!noteEditor) return;
+    const note = text?.trim() || null;
+    const { verses } = noteEditor;
+    // Anotar um versículo ainda sem cor já o destaca em amarelo, para a anotação ter onde ficar.
+    const unmarked = verses.filter((verse) => !highlights[verse]);
+    const target = note ? verses : verses.filter((verse) => highlights[verse]);
+    setSavingNote(true);
+    try {
+      const put = async (path: string, body: object) => {
+        const res = await fetch(`/api/v1/reader/bible/highlights${path}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ book: book.abbrev, chapter, ...body }),
+        });
+        if (!res.ok) throw new Error();
+      };
+      if (note && unmarked.length) await put("", { verses: unmarked, color: "yellow" });
+      if (target.length) await put("/note", { verses: target, note });
+      setHighlights((current) => ({ ...current, ...(note ? Object.fromEntries(unmarked.map((verse) => [verse, "yellow"])) : {}) }));
+      setNotes((current) => {
+        const updated = { ...current };
+        for (const verse of target) {
+          if (note) updated[verse] = note;
+          else delete updated[verse];
+        }
+        return updated;
+      });
+      setNoteEditor(null);
+      setSelected([]);
+      notify(note ? "Anotação salva" : "Anotação removida");
+    } catch {
+      notify("Não foi possível salvar a anotação.");
+    } finally {
+      setSavingNote(false);
+    }
+  };
 
   const shareText = `“${selectedText}” — ${reference} (${version})`;
 
@@ -210,6 +268,7 @@ export function ChapterReader({ version, book, chapter, chapters, verses, prev, 
   };
 
   const selectionHasHighlight = selected.some((verse) => highlights[verse]);
+  const selectionNote = selected.map((verse) => notes[verse]).find(Boolean);
 
   return (
     <article>
@@ -308,7 +367,13 @@ export function ChapterReader({ version, book, chapter, chapters, verses, prev, 
               <sup className="mr-1 ml-0.5 align-super text-[0.6em] font-bold text-[var(--reader-gold)] select-none" style={{ fontFamily: "var(--font-reader-sans), system-ui" }}>
                 {item.verse}
               </sup>
-              {item.text}{" "}
+              {item.text}
+              {notes[item.verse] && (
+                <NotebookPen
+                  className="ml-1 inline size-[0.7em] align-baseline text-[var(--reader-gold)]"
+                  aria-label="Tem anotação"
+                />
+              )}{" "}
             </span>
           );
         })}
@@ -351,6 +416,16 @@ export function ChapterReader({ version, book, chapter, chapters, verses, prev, 
               <X className="size-4" aria-hidden />
             </button>
           </div>
+          {selectionNote && (
+            <button
+              type="button"
+              onClick={openNote}
+              aria-label="Editar anotação"
+              className="mx-1 mb-3 block w-[calc(100%-0.5rem)] rounded-lg border-l-[3px] border-[var(--reader-gold)] bg-[var(--reader-gold)]/10 px-3 py-2 text-left text-[13px] leading-snug whitespace-pre-line text-[var(--liquid-ink)] transition hover:bg-[var(--reader-gold)]/20"
+            >
+              <span className="line-clamp-3">{selectionNote}</span>
+            </button>
+          )}
           <div className="flex items-center justify-between gap-2 px-1">
             <div className="flex items-center gap-2" role="group" aria-label="Cor do destaque">
               {HIGHLIGHTS.map((item) => (
@@ -369,8 +444,9 @@ export function ChapterReader({ version, book, chapter, chapters, verses, prev, 
               )}
             </div>
           </div>
-          <div className="mt-3 grid grid-cols-3 gap-2">
+          <div className="mt-3 grid grid-cols-4 gap-2">
             {[
+              { label: selectionNote ? "Anotação" : "Anotar", icon: NotebookPen, onClick: openNote },
               { label: "Copiar", icon: Copy, onClick: copy },
               { label: "Compartilhar", icon: Share2, onClick: share },
               { label: "Explicar", icon: Sparkles, onClick: explain },
@@ -396,6 +472,66 @@ export function ChapterReader({ version, book, chapter, chapters, verses, prev, 
           </span>
         </div>
       )}
+
+      <Dialog open={!!noteEditor} onOpenChange={(open) => !open && setNoteEditor(null)}>
+        <DialogContent className="reader-premium rounded-3xl bg-[var(--reader-bg)] text-[var(--liquid-ink)] sm:max-w-md">
+          <div>
+            <DialogTitle className="text-xl">Minha anotação</DialogTitle>
+            <p className="mt-0.5 text-[13px] text-[var(--liquid-muted)]">
+              {noteEditor ? formatReference(book.name, chapter, noteEditor.verses) : ""} · só você vê
+            </p>
+          </div>
+          <form
+            className="grid gap-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (noteEditor?.text.trim()) void saveNote(noteEditor.text);
+            }}
+          >
+            <textarea
+              autoFocus
+              rows={5}
+              maxLength={NOTE_MAX}
+              placeholder="O que Deus falou com você neste versículo?"
+              value={noteEditor?.text ?? ""}
+              onChange={(event) => setNoteEditor((current) => (current ? { ...current, text: event.target.value } : current))}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) event.currentTarget.form?.requestSubmit();
+              }}
+              className="w-full resize-y rounded-2xl border border-[var(--border)] bg-[var(--reader-surface)] px-4 py-3 text-[15px] leading-relaxed text-[var(--liquid-ink)] outline-none placeholder:text-[var(--liquid-muted)] focus:border-[var(--liquid-accent)]"
+            />
+            <div className="flex items-center justify-between text-xs text-[var(--liquid-muted)]">
+              <span>
+                {noteEditor?.verses.some((verse) => !highlights[verse])
+                  ? "Versículos ainda sem destaque serão marcados em amarelo."
+                  : ""}
+              </span>
+              <span className="tabular-nums">
+                {noteEditor?.text.length ?? 0}/{NOTE_MAX}
+              </span>
+            </div>
+            <div className="flex gap-2">
+              {noteEditor?.verses.some((verse) => notes[verse]) && (
+                <button
+                  type="button"
+                  disabled={savingNote}
+                  onClick={() => saveNote(null)}
+                  className="h-11 flex-1 rounded-full border border-[var(--border)] bg-[var(--reader-surface)] text-sm font-semibold text-red-700 transition hover:bg-[var(--muted)] disabled:opacity-50 dark:text-red-300"
+                >
+                  Excluir
+                </button>
+              )}
+              <button
+                type="submit"
+                disabled={savingNote || !noteEditor?.text.trim()}
+                className="h-11 flex-[2] rounded-full bg-[var(--liquid-accent)] text-sm font-semibold text-[var(--liquid-on-accent)] transition hover:opacity-90 disabled:opacity-50"
+              >
+                {savingNote ? "Salvando…" : "Salvar"}
+              </button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={picker} onOpenChange={setPicker}>
         <DialogContent className="reader-premium max-h-[80svh] overflow-y-auto rounded-3xl bg-[var(--reader-bg)] text-[var(--liquid-ink)] sm:max-w-md">

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ImagePlus, Loader2, RefreshCw, Trash2, X } from "lucide-react";
+import Link from "next/link";
+import { Flame, ImagePlus, Loader2, RefreshCw, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -218,6 +219,16 @@ export function PrayerFormDialog({
               required
             />
           </div>
+
+          {entry && !entry.answeredOn && !entry.purposes?.some((purpose) => purpose.status === "ACTIVE") && (
+            <Link
+              href={`/reader/area/prayer-journal/purposes?entryId=${entry.id}`}
+              className="flex items-center gap-2 rounded-xl border border-black/5 px-3 py-2.5 text-sm font-semibold transition-colors hover:bg-black/[0.03]"
+              style={{ color: accent }}
+            >
+              <Flame className="size-4" /> Fazer um propósito de oração por este pedido
+            </Link>
+          )}
 
           {error && (
             <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">

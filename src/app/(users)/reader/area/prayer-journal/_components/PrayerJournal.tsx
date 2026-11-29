@@ -1,13 +1,16 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Check, HandHeart, Loader2, Plus, Sparkles } from "lucide-react";
+import { Check, ChevronRight, Flame, HandHeart, Loader2, Plus, Sparkles, Trophy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/ui/glass-card";
 import { PageHeader } from "@/components/ui/page-header";
 import { cn } from "@/lib/utils";
 import { PrayerFormDialog } from "./PrayerFormDialog";
 import { ThanksDialog } from "./ThanksDialog";
+import { DayDots } from "../purposes/_components/PurposeUi";
+import { journeyHref, PURPOSES_HREF, type PurposeEnrollment } from "../purposes/_lib/purposes";
 
 export interface PrayerEntry {
   id: string;
@@ -18,6 +21,8 @@ export interface PrayerEntry {
   answeredOn: string | null;
   thanksPrayer: string | null;
   daysPraying: number;
+  /** Propósitos de oração feitos por este pedido (sem os abandonados). */
+  purposes?: { enrollmentId: string; title: string; status: "ACTIVE" | "COMPLETED"; completedCount: number; totalDays: number }[];
 }
 
 export interface PrayerJournalData {
@@ -51,7 +56,7 @@ export async function journalRequest<T>(path: string, method: string, body?: unk
   return data as T;
 }
 
-export function PrayerJournal({ initial }: { initial: PrayerJournalData }) {
+export function PrayerJournal({ initial, runningPurposes = [] }: { initial: PrayerJournalData; runningPurposes?: PurposeEnrollment[] }) {
   const accent = "var(--liquid-accent)";
 
   const [items, setItems] = useState(initial.items);
@@ -149,6 +154,8 @@ export function PrayerJournal({ initial }: { initial: PrayerJournalData }) {
           </Button>
         }
       />
+
+      <PurposesShortcut running={runningPurposes} accent={accent} />
 
       <div className="glass-surface mb-5 grid grid-cols-2 gap-1 rounded-full p-1">
         {tabs.map(({ id, label, count }) => {
@@ -337,6 +344,20 @@ function EntryCard({
       </button>
       </div>
 
+      {entry.purposes?.map((purpose) => (
+        <Link
+          key={purpose.enrollmentId}
+          href={journeyHref(purpose.enrollmentId)}
+          className="ml-12 mt-1 flex min-h-9 w-[calc(100%-3rem)] items-center gap-2 rounded-xl px-1 text-sm font-medium"
+          style={{ color: accent }}
+        >
+          {purpose.status === "COMPLETED" ? <Trophy className="size-4 shrink-0" aria-hidden /> : <Flame className="size-4 shrink-0" aria-hidden />}
+          <span className="truncate">
+            {purpose.title} · {purpose.status === "COMPLETED" ? "concluído" : `${purpose.completedCount}/${purpose.totalDays} dias`}
+          </span>
+        </Link>
+      ))}
+
       {answered && (
         <button
           type="button"
@@ -353,6 +374,37 @@ function EntryCard({
         </button>
       )}
     </GlassCard>
+  );
+}
+
+/** Atalho para os propósitos: o que está em andamento ou o convite para começar. */
+function PurposesShortcut({ running, accent }: { running: PurposeEnrollment[]; accent: string }) {
+  const first = running[0];
+  const single = running.length === 1;
+  return (
+    <Link href={single ? journeyHref(first.id) : PURPOSES_HREF} className="mb-5 block">
+      <GlassCard strong className="space-y-3 transition-transform hover:-translate-y-0.5">
+        <div className="flex items-center gap-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: `color-mix(in srgb, ${accent} 14%, transparent)`, color: accent }}>
+            <Flame className="size-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-semibold text-[var(--liquid-ink)]">
+              {first ? (single ? first.purpose.title : `${running.length} propósitos em andamento`) : "Propósitos de oração"}
+            </span>
+            <span className="block truncate text-sm text-[var(--liquid-muted)]">
+              {first
+                ? first.canCompleteToday
+                  ? `Dia ${first.nextDay} de ${first.purpose.totalDays} liberado`
+                  : "Você já orou hoje 🙏"
+                : "Dias de oração guiada pelos seus pedidos"}
+            </span>
+          </span>
+          <ChevronRight className="size-5 shrink-0 text-[var(--liquid-muted)]" />
+        </div>
+        {first && single && <DayDots total={first.purpose.totalDays} done={first.completedDays} nextDay={first.nextDay} />}
+      </GlassCard>
+    </Link>
   );
 }
 
