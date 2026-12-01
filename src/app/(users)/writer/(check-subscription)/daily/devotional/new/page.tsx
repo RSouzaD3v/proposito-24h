@@ -4,7 +4,11 @@ import S3AudioUploader from "@/components/S3UploaderAudio";
 import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
 import { ButtonSpinner } from "@/components/ui/loading-state";
+import { ApiClientError, apiClient, errorMessage } from "@/lib/api/client";
 import { useState } from "react";
+import { ALL_DAY, TimeWindowField, timeWindowError, timeWindowPayload, type TimeWindowValue } from "../_components/TimeWindowField";
+
+const WINDOW_ERROR_CODES = ["INVALID_TIME_WINDOW", "DEVOTIONAL_TIME_CONFLICT"];
 
 export default function DevotionalNewPage() {
     const [form, setForm] = useState({
@@ -18,6 +22,14 @@ export default function DevotionalNewPage() {
     });
     const [loading, setLoading] = useState(false);
     const [success, setSuccess] = useState(false);
+    const [timeWindow, setTimeWindow] = useState<TimeWindowValue>(ALL_DAY);
+    const [windowError, setWindowError] = useState<string | null>(null);
+    const [submitError, setSubmitError] = useState<string | null>(null);
+
+    function changeTimeWindow(value: TimeWindowValue) {
+        setTimeWindow(value);
+        setWindowError(null);
+    }
 
     function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
         setForm({ ...form, [e.target.name]: e.target.value });
@@ -25,25 +37,24 @@ export default function DevotionalNewPage() {
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
+        setSuccess(false);
+        setSubmitError(null);
+        const invalid = timeWindowError(timeWindow);
+        setWindowError(invalid);
+        if (invalid) return;
         setLoading(true);
 
         try {
-            const response = await fetch("/api/v1/writer/daily/devotional", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify(form),
-            });
-
-            if (!response.ok) {
-                throw new Error("Failed to create devotional");
-            }
-
+            await apiClient("POST", "/writer/daily/devotional", { ...form, ...timeWindowPayload(timeWindow) });
             setSuccess(true);
             setForm({ title: "", content: "", verse: "", imageUrl: "", audioUrl: "", referenceDay: 1, date: new Date().toISOString().split("T")[0] });
+            setTimeWindow(ALL_DAY);
         } catch (error) {
-            console.error("Error creating devotional:", error);
+            if (error instanceof ApiClientError && error.code && WINDOW_ERROR_CODES.includes(error.code)) {
+                setWindowError(error.message);
+            } else {
+                setSubmitError(errorMessage(error, "Não foi possível criar o devocional."));
+            }
         } finally {
             setLoading(false);
         }
@@ -127,6 +138,7 @@ export default function DevotionalNewPage() {
                         className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
                     />
                 </div>
+                <TimeWindowField value={timeWindow} onChange={changeTimeWindow} error={windowError} />
                                 <div>
                     <label className="block text-sm font-medium mb-1" htmlFor="imageUrl">
                         Escolher imagem (opcional)
@@ -174,6 +186,11 @@ export default function DevotionalNewPage() {
                     {loading && <ButtonSpinner />}
                     {loading ? "Salvando..." : "Salvar Devocional"}
                 </Button>
+                {submitError && (
+                    <div role="alert" className="text-red-600 text-center font-medium mt-2">
+                        {submitError}
+                    </div>
+                )}
                 {success && (
                     <div className="text-green-600 text-center font-medium mt-2">
                         Devocional criado com sucesso!

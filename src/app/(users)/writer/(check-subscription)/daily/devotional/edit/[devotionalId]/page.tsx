@@ -4,7 +4,11 @@ import S3AudioUploader from "@/components/S3UploaderAudio";
 import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
 import { ButtonSpinner, LoadingState } from "@/components/ui/loading-state";
+import { ApiClientError, apiClient, errorMessage } from "@/lib/api/client";
 import { useEffect, useState } from "react";
+import { ALL_DAY, TimeWindowField, timeWindowError, timeWindowFrom, timeWindowPayload, type TimeWindowValue } from "../../_components/TimeWindowField";
+
+const WINDOW_ERROR_CODES = ["INVALID_TIME_WINDOW", "DEVOTIONAL_TIME_CONFLICT"];
 
 
 
@@ -21,6 +25,14 @@ export default function DevotionalEditPage({ params }: { params: Promise<{ devot
     const [loading, setLoading] = useState(false);
     const [loadingData, setLoadingData] = useState(false);
     const [success, setSuccess] = useState(false);
+    const [timeWindow, setTimeWindow] = useState<TimeWindowValue>(ALL_DAY);
+    const [windowError, setWindowError] = useState<string | null>(null);
+    const [submitError, setSubmitError] = useState<string | null>(null);
+
+    function changeTimeWindow(value: TimeWindowValue) {
+        setTimeWindow(value);
+        setWindowError(null);
+    }
 
     useEffect(() => {
         const fetchDevotional = async () => {
@@ -40,6 +52,7 @@ export default function DevotionalEditPage({ params }: { params: Promise<{ devot
                 referenceDay: data.devotional.referenceDay || 1,
                 date: new Date(data.devotional.createdAt).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }),
             });
+            setTimeWindow(timeWindowFrom(data.devotional));
             setLoadingData(false);
         };
         fetchDevotional();
@@ -51,27 +64,23 @@ export default function DevotionalEditPage({ params }: { params: Promise<{ devot
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
+        setSuccess(false);
+        setSubmitError(null);
+        const invalid = timeWindowError(timeWindow);
+        setWindowError(invalid);
+        if (invalid) return;
         setLoading(true);
 
         try {
             const { devotionalId } = await params;
-            const response = await fetch(`/api/v1/writer/daily/devotional/${devotionalId}`, {
-                method: "PUT",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify(form),
-            });
-
-            if (!response.ok) {
-                throw new Error("Failed to create quote");
-            }
-
-            const data = await response.json();
-            console.log("Quote created successfully:", data);
+            await apiClient("PUT", `/writer/daily/devotional/${devotionalId}`, { ...form, ...timeWindowPayload(timeWindow) });
             setSuccess(true);
         } catch (error) {
-            console.error("Error creating quote:", error);
+            if (error instanceof ApiClientError && error.code && WINDOW_ERROR_CODES.includes(error.code)) {
+                setWindowError(error.message);
+            } else {
+                setSubmitError(errorMessage(error, "Não foi possível salvar o devocional."));
+            }
         } finally {
             setLoading(false);
         }
@@ -84,7 +93,7 @@ export default function DevotionalEditPage({ params }: { params: Promise<{ devot
     return (
         <div className="max-w-xl mx-auto mt-10 bg-white shadow-lg rounded-lg p-8">
             <BackButton href="/writer/daily/devotional" className="mb-6" />
-            <h1 className="text-2xl font-bold mb-6 text-center">Editar Citação</h1>
+            <h1 className="text-2xl font-bold mb-6 text-center">Editar Devocional</h1>
             <form onSubmit={handleSubmit} className="space-y-5">
                 <div>
                     <label className="block text-sm font-medium mb-1" htmlFor="nameAuthor">
@@ -159,6 +168,7 @@ export default function DevotionalEditPage({ params }: { params: Promise<{ devot
                         className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
                     />
                 </div>
+                <TimeWindowField value={timeWindow} onChange={changeTimeWindow} error={windowError} />
                                 <div>
                     <label className="block text-sm font-medium mb-1" htmlFor="imageUrl">
                         Escolher imagem (opcional)
@@ -204,11 +214,16 @@ export default function DevotionalEditPage({ params }: { params: Promise<{ devot
                     className="w-full rounded-full"
                 >
                     {loading && <ButtonSpinner />}
-                    {loading ? "Salvando..." : "Salvar Citação"}
+                    {loading ? "Salvando..." : "Salvar Devocional"}
                 </Button>
+                {submitError && (
+                    <div role="alert" className="text-red-600 text-center font-medium mt-2">
+                        {submitError}
+                    </div>
+                )}
                 {success && (
                     <div className="text-green-600 text-center font-medium mt-2">
-                        Citação salva com sucesso!
+                        Devocional salvo com sucesso!
                     </div>
                 )}
             </form>

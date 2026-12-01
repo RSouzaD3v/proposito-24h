@@ -6,7 +6,9 @@ export class ApiError extends Error {
   }
 }
 
-export type ApiResult<T> = { ok: true; status: number; data: T } | { ok: false; status: number };
+export type ApiResult<T> =
+  | { ok: true; status: number; data: T }
+  | { ok: false; status: number; code?: string; message?: string };
 
 async function request<T>(method: string, path: string): Promise<ApiResult<T>> {
   const cookie = (await cookies()).toString();
@@ -20,7 +22,12 @@ async function request<T>(method: string, path: string): Promise<ApiResult<T>> {
     },
     cache: "no-store",
   });
-  if (!response.ok) return { ok: false, status: response.status };
+  if (!response.ok) {
+    // Código e mensagem da API (ex.: 403 DEVOTIONAL_NOT_STARTED) para a tela explicar o motivo.
+    const body = (await response.json().catch(() => ({}))) as { code?: string; message?: string | string[] };
+    const message = Array.isArray(body.message) ? body.message[0] : body.message;
+    return { ok: false, status: response.status, code: body.code, message };
+  }
   return { ok: true, status: response.status, data: (await response.json()) as T };
 }
 

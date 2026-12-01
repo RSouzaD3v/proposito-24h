@@ -27,6 +27,31 @@ export interface HomeCard {
   completed: boolean;
 }
 
+/** Faixa do devocional em "HH:mm" (horário de Brasília); ambos null = vale o dia inteiro. */
+export interface DevotionalWindowLabels {
+  startTime: string | null;
+  endTime: string | null;
+}
+
+export type HomeDevotionalCard = HomeCard & DevotionalWindowLabels;
+
+export interface NextDevotional {
+  id: string;
+  title: string;
+  startTime: string | null;
+  endTime: string | null;
+}
+
+export interface DevotionalSlot {
+  id: string;
+  title: string;
+  startTime: string;
+  endTime: string;
+  status: "past" | "current" | "upcoming";
+  /** O leitor já concluiu este devocional. */
+  completed?: boolean;
+}
+
 export interface ReaderHome {
   day: string;
   writer: ReaderProfile["writer"];
@@ -40,7 +65,12 @@ export interface ReaderHome {
     independenteColor1: string;
     independenteColor2: string;
   };
-  devotional: HomeCard | null;
+  /** Devocional da faixa de agora (hoje) ou o último do dia (dias passados). */
+  devotional: HomeDevotionalCard | null;
+  /** Agenda do dia; vazia quando o escritor não usa horários nesse dia. */
+  devotionalSchedule: DevotionalSlot[];
+  /** Próxima faixa de hoje (para "Próximo às 18:00"), ou null. */
+  nextDevotional: NextDevotional | null;
   prayer: HomeCard | null;
   quote: HomeCard | null;
   verse: HomeCard | null;

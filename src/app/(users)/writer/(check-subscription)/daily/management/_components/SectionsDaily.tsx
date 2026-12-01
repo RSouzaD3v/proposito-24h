@@ -1,5 +1,7 @@
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import Link from "next/link";
+import { DevotionalWindowBadge } from "@/components/writer/DevotionalWindowBadge";
+import { byDayThenStart } from "@/lib/devotional-window";
 
 type Devotional = any;
 type Prayer = any;
@@ -122,12 +124,16 @@ export const SectionsDaily = ({
     {
       value: "devotionals",
       label: "Devocionais",
-      items: devotionals,
+      // Dentro de cada dia, em ordem de horário (manhã, tarde, noite).
+      items: [...devotionals].sort(byDayThenStart),
       render: (raw) => {
         const item = raw as Devotional;
         return (
           <div>
-            <span className="font-semibold">{item.title}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-semibold">{item.title}</span>
+              <DevotionalWindowBadge item={item} />
+            </div>
             <p className="text-gray-700">{truncate((item as any).content ?? "", 200)}</p>
             <p className="text-xs text-gray-500 mt-1">
               Data de exibição: {getDisplayDate(item)}
