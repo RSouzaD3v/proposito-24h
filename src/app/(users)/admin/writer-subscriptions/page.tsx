@@ -17,6 +17,8 @@ type Data = {
   start: string;
   end: string;
   activeCount: number;
+  /** Cortesias vigentes (liberadas pelo admin); fora do MRR e dos planos ativos. */
+  complimentaryCount?: number;
   mrrNow: number;
   newInPeriod: number;
   canceledInPeriod: number;
@@ -30,6 +32,7 @@ const STATUSES = [
   { key: "all", label: "Todas" },
   { key: "active", label: "Ativas" },
   { key: "ended", label: "Encerradas" },
+  { key: "complimentary", label: "Cortesias" },
 ] as const;
 
 const CYCLE_COLOR: Record<string, string> = { MONTH: "#a0582a", QUARTER: "#3f7d4f", SEMESTER: "#2a6fa0", YEAR: "#8f4a8a" };
@@ -83,7 +86,7 @@ export default async function AdminWriterSubscriptions({
           value={INT.format(data.activeCount)}
           icon={Users2}
           tone="blue"
-          hint={`${BRL.format(arpa / 100)} de MRR médio por escritor`}
+          hint={`${BRL.format(arpa / 100)} de MRR médio por escritor${data.complimentaryCount ? ` · +${INT.format(data.complimentaryCount)} cortesia(s)` : ""}`}
         />
         <StatTile
           size="lg"

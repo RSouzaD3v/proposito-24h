@@ -22,9 +22,14 @@ export type WriterContract = {
   canceledAt: string | null;
 };
 
+/** Acesso liberado pela plataforma sem cobrança (vitalício até revogar, ou até uma data). */
+export type WriterGrant = { lifetime: boolean; until: string | null };
+
 export type WriterOverview = {
   active: boolean;
+  /** null com acesso ativo = cortesia vitalícia. */
   activeUntil: string | null;
+  grant?: WriterGrant | null;
   offer: WriterOffer;
   contract: WriterContract | null;
 };

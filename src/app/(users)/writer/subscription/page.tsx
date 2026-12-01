@@ -255,8 +255,9 @@ export default function WriterSubscriptionPage() {
 
   const offer = overview?.offer;
   const contract = overview?.contract ?? null;
+  const grant = overview?.grant ?? null;
   // A API só devolve o contrato vigente (não cancelado); acesso ativo sem contrato = renovação já cancelada.
-  const canceled = !!contract?.canceledAt || (!!overview?.active && !contract);
+  const canceled = !!contract?.canceledAt || (!!overview?.active && !contract && !grant);
 
   return (
     <WriterShell maxWidth="lg">
@@ -285,9 +286,21 @@ export default function WriterSubscriptionPage() {
             <span className="grid size-8 place-items-center rounded-full bg-emerald-600/12 text-emerald-700">
               <Check className="size-4" aria-hidden />
             </span>
-            {canceled ? "Renovação cancelada" : "Assinatura ativa"}
+            {grant ? (grant.lifetime ? "Acesso vitalício liberado" : "Acesso liberado pela plataforma") : canceled ? "Renovação cancelada" : "Assinatura ativa"}
           </p>
-          {overview.activeUntil && (
+          {grant ? (
+            <p className="text-sm text-[var(--liquid-muted)]">
+              {grant.lifetime ? (
+                "A DevotionalApp liberou sua plataforma sem cobrança, por tempo indeterminado."
+              ) : (
+                <>
+                  A DevotionalApp liberou sua plataforma sem cobrança até{" "}
+                  <b className="text-[var(--liquid-ink)]">{grant.until ? formatDate(grant.until) : "—"}</b>.
+                  {!contract && " Depois disso, assine para continuar criando e editando."}
+                </>
+              )}
+            </p>
+          ) : overview.activeUntil && (
             <p className="text-sm text-[var(--liquid-muted)]">
               Acesso garantido até <b className="text-[var(--liquid-ink)]">{formatDate(overview.activeUntil)}</b>.
               {canceled ? " Depois disso, a plataforma sai do ar para os leitores." : " A renovação é automática."}

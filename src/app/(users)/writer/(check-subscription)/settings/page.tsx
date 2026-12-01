@@ -61,9 +61,11 @@ export default async function WriterSettingsPage() {
             title="Assinatura DevotionalApp"
             description={
               overview?.active
-                ? overview.activeUntil
-                  ? `Ativa · acesso até ${formatDate(overview.activeUntil)}`
-                  : "Ativa"
+                ? overview.grant?.lifetime
+                  ? "Ativa · cortesia vitalícia"
+                  : overview.activeUntil
+                    ? `Ativa${overview.grant ? " · cortesia" : ""} · acesso até ${formatDate(overview.activeUntil)}`
+                    : "Ativa"
                 : "Inativa"
             }
           />

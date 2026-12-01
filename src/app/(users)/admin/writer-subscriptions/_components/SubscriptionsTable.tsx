@@ -28,6 +28,9 @@ export type WriterSubscription = {
   commitmentEndsAt: string | null;
   earlyCancelFeePct: number;
   cancellationFeeCents: number | null;
+  /** Liberada pelo admin, sem cobrança. */
+  complimentary?: boolean;
+  lifetime?: boolean;
   asaasSubscriptionId: string | null;
   stripeId: string | null;
   writer: { id: string; name: string; slug: string } | null;
@@ -35,10 +38,16 @@ export type WriterSubscription = {
 
 const PROVIDER: Record<string, string> = { ASAAS: "Asaas", STRIPE: "Stripe" };
 
-/** Situação exibida: encerrada, cancelada (ainda com acesso até o fim) ou ativa. */
+/** Situação exibida: encerrada, cancelada (ainda com acesso até o fim), cortesia ou ativa. */
 function stateOf(sub: WriterSubscription, now: number) {
   if (sub.endedAt && new Date(sub.endedAt).getTime() <= now) {
-    return { label: "Encerrada", className: "bg-slate-200/80 text-slate-700" };
+    return {
+      label: sub.complimentary && sub.canceledAt ? "Revogada" : "Encerrada",
+      className: "bg-slate-200/80 text-slate-700",
+    };
+  }
+  if (sub.complimentary) {
+    return { label: sub.lifetime ? "Vitalícia" : "Cortesia", className: "bg-violet-100/80 text-violet-800" };
   }
   if (sub.canceledAt) return { label: "Cancelada", className: "bg-amber-100/80 text-amber-800" };
   return { label: "Ativa", className: "bg-emerald-100/80 text-emerald-800" };
@@ -88,18 +97,33 @@ export function SubscriptionsTable({ subscriptions }: { subscriptions: WriterSub
                       </span>
                     </button>
                   </td>
-                  <td className="px-3 py-3">
-                    <span className="text-[var(--liquid-ink)]">{cycle.name}</span>
-                    <span className="block text-xs text-[var(--liquid-muted)]">
-                      {PROVIDER[sub.provider] ?? sub.provider}
-                      {sub.commitmentMonths > 0 ? ` · fidelidade ${sub.commitmentMonths}m` : ""}
-                    </span>
-                  </td>
-                  <td className="px-3 py-3 text-right tabular-nums">
-                    {cents(sub.amount)}
-                    <span className="block text-xs text-[var(--liquid-muted)]">/{cycle.per}</span>
-                  </td>
-                  <td className="px-3 py-3 text-right font-semibold tabular-nums">{cents(sub.amount / cycle.months)}</td>
+                  {sub.complimentary ? (
+                    <>
+                      <td className="px-3 py-3">
+                        <span className="text-[var(--liquid-ink)]">Cortesia</span>
+                        <span className="block text-xs text-[var(--liquid-muted)]">
+                          {sub.lifetime ? "Até revogar" : sub.endedAt ? `Até ${formatDate(sub.endedAt)}` : "Liberada pelo admin"}
+                        </span>
+                      </td>
+                      <td className="px-3 py-3 text-right tabular-nums text-[var(--liquid-muted)]">—</td>
+                      <td className="px-3 py-3 text-right tabular-nums text-[var(--liquid-muted)]">—</td>
+                    </>
+                  ) : (
+                    <>
+                      <td className="px-3 py-3">
+                        <span className="text-[var(--liquid-ink)]">{cycle.name}</span>
+                        <span className="block text-xs text-[var(--liquid-muted)]">
+                          {PROVIDER[sub.provider] ?? sub.provider}
+                          {sub.commitmentMonths > 0 ? ` · fidelidade ${sub.commitmentMonths}m` : ""}
+                        </span>
+                      </td>
+                      <td className="px-3 py-3 text-right tabular-nums">
+                        {cents(sub.amount)}
+                        <span className="block text-xs text-[var(--liquid-muted)]">/{cycle.per}</span>
+                      </td>
+                      <td className="px-3 py-3 text-right font-semibold tabular-nums">{cents(sub.amount / cycle.months)}</td>
+                    </>
+                  )}
                   <td className="px-3 py-3 text-[var(--liquid-muted)]">{formatDate(sub.startedAt)}</td>
                   <td className="px-3 py-3">
                     <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", state.className)}>{state.label}</span>
@@ -136,6 +160,7 @@ export function SubscriptionsTable({ subscriptions }: { subscriptions: WriterSub
 }
 
 function SubscriptionDetails({ sub, now }: { sub: WriterSubscription; now: number }) {
+  if (sub.complimentary) return <GrantDetails sub={sub} now={now} />;
   const cycle = CYCLE[sub.interval] ?? CYCLE.MONTH;
   const state = stateOf(sub, now);
   const externalId = sub.asaasSubscriptionId ?? sub.stripeId;
@@ -195,6 +220,39 @@ function SubscriptionDetails({ sub, now }: { sub: WriterSubscription; now: numbe
         <DialogFooter>
           <Button asChild>
             <Link href={`/admin/writer/${sub.writer.id}`}>Abrir painel do escritor</Link>
+          </Button>
+        </DialogFooter>
+      )}
+    </>
+  );
+}
+
+function GrantDetails({ sub, now }: { sub: WriterSubscription; now: number }) {
+  const state = stateOf(sub, now);
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle className="pr-6">{sub.writer?.name ?? "Cortesia"}</DialogTitle>
+        <DialogDescription>
+          Assinatura liberada pelo admin, sem cobrança{sub.description ? ` · ${sub.description}` : ""}
+        </DialogDescription>
+      </DialogHeader>
+      <div className="flex items-center justify-between rounded-xl bg-slate-50 p-4">
+        <p className="text-lg font-bold text-slate-900">{sub.lifetime ? "Vitalícia" : "Por tempo determinado"}</p>
+        <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold", state.className)}>{state.label}</span>
+      </div>
+      <dl className="grid gap-2 text-sm">
+        <Row label="Liberada em" value={formatDate(sub.startedAt)} />
+        <Row
+          label="Acesso até"
+          value={sub.canceledAt ? formatDate(sub.canceledAt) : sub.lifetime ? "Até revogar" : sub.endedAt ? formatDate(sub.endedAt) : "—"}
+        />
+        {sub.canceledAt && <Row label="Revogada em" value={formatDate(sub.canceledAt)} />}
+      </dl>
+      {sub.writer && (
+        <DialogFooter>
+          <Button asChild>
+            <Link href={`/admin/writer/${sub.writer.id}`}>Gerenciar no painel do escritor</Link>
           </Button>
         </DialogFooter>
       )}
