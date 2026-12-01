@@ -6,6 +6,7 @@ import { signOut } from "next-auth/react";
 import { useState } from "react";
 import {
   AudioLines,
+  Ban,
   BarChart3,
   Banknote,
   CreditCard,
@@ -16,8 +17,11 @@ import {
   ListChecks,
   LogOut,
   Menu,
+  MessageSquareWarning,
   Paintbrush,
+  ShieldAlert,
   Smartphone,
+  Star,
   UserRound,
   Users2,
   Wallet,
@@ -36,7 +40,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-type NavItem = { href: string; label: string; icon: typeof LayoutGrid; match?: string[] };
+/** `exact`: só a própria rota (e `match`) acende o item, não as subrotas. */
+type NavItem = { href: string; label: string; icon: typeof LayoutGrid; match?: string[]; exact?: boolean };
 
 const GROUPS: { title: string; items: NavItem[] }[] = [
   {
@@ -58,6 +63,15 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
     ],
   },
   {
+    title: "Moderação",
+    items: [
+      { href: "/admin/moderation", label: "Saúde dos escritores", icon: ShieldAlert, exact: true, match: ["/admin/moderation/writer/"] },
+      { href: "/admin/moderation/complaints", label: "Reclamações", icon: MessageSquareWarning },
+      { href: "/admin/moderation/reviews", label: "Avaliações", icon: Star },
+      { href: "/admin/moderation/bans", label: "Banimentos", icon: Ban },
+    ],
+  },
+  {
     title: "Conteúdo",
     items: [
       { href: "/admin/personalization", label: "Personalização", icon: Paintbrush },
@@ -74,7 +88,7 @@ function isActive(pathname: string, item: NavItem) {
   if (item.href === "/admin") return pathname === "/admin";
   return (
     pathname === item.href ||
-    pathname.startsWith(`${item.href}/`) ||
+    (!item.exact && pathname.startsWith(`${item.href}/`)) ||
     (item.match ?? []).some((prefix) => pathname.startsWith(prefix))
   );
 }

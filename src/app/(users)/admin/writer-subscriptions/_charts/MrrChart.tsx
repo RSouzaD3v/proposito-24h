@@ -83,7 +83,7 @@ export function MrrChart({ data }: { data: MrrMonth[] }) {
           </AreaChart>
         </ResponsiveContainer>
       </div>
-      <table className="sr-only">
+      <div className="sr-only"><table>
         <caption>{isMrr ? "MRR por mês" : "Planos ativos por mês"}</caption>
         <tbody>
           {points.map((point) => (
@@ -93,7 +93,7 @@ export function MrrChart({ data }: { data: MrrMonth[] }) {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </div>
   );
 }

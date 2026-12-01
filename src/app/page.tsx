@@ -80,6 +80,11 @@ function Footer({ name, showDocs }: { name: string; showDocs?: boolean }) {
         <span>{name}</span>
         <nav className="flex flex-wrap gap-2" aria-label="Rodapé">
           {showDocs && (
+            <Link href="/escritores" className="inline-flex h-9 items-center rounded-full border border-[var(--border)] px-4 font-medium transition-colors hover:bg-[var(--muted)] hover:text-[var(--liquid-ink)]">
+              Escritores
+            </Link>
+          )}
+          {showDocs && (
             <Link href="/docs" className="inline-flex h-9 items-center rounded-full border border-[var(--border)] px-4 font-medium transition-colors hover:bg-[var(--muted)] hover:text-[var(--liquid-ink)]">
               Documentação
             </Link>
@@ -112,12 +117,12 @@ function PlatformHome() {
 
       <section className="bg-[var(--reader-surface)]">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-6 text-[15px] sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <p className="text-[var(--liquid-muted)]">Quer apenas ler? Crie sua conta pelo link do escritor que você acompanha.</p>
+          <p className="text-[var(--liquid-muted)]">Quer apenas ler? Escolha um escritor e crie sua conta pelo link dele.</p>
           <Link
-            href="/docs/leitor#criar-conta"
+            href="/escritores"
             className="inline-flex h-10 w-fit shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border)] px-4 text-[15px] font-bold text-[var(--liquid-ink)] transition-colors hover:bg-[var(--muted)]"
           >
-            Como criar minha conta
+            Conhecer os escritores
             <ArrowRight className="size-4" aria-hidden />
           </Link>
         </div>
@@ -142,6 +147,26 @@ function PlatformHome() {
           <p className="reader-eyebrow">Tudo em um só lugar</p>
           <h2 className="mt-3 mb-12 max-w-2xl text-4xl leading-tight sm:text-5xl">Você escreve. A plataforma cuida do resto.</h2>
           <FeatureGrid items={WRITER_FEATURES} />
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
+        <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+          <div>
+            <p className="reader-eyebrow">Para leitores</p>
+            <h2 className="mt-3 max-w-2xl text-4xl leading-tight sm:text-5xl">Encontre quem vai caminhar com você.</h2>
+            <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-[var(--liquid-muted)]">
+              Conheça os escritores da plataforma, leia o que outros leitores dizem sobre cada um e comece com quem tocar seu
+              coração.
+            </p>
+          </div>
+          <Link href="/escritores" className={`${primaryCta} w-fit gap-2`}>
+            Ver escritores
+            <ArrowRight className="size-4" aria-hidden />
+          </Link>
+        </div>
+        <div className="mt-14 border-t border-[var(--border)] pt-12">
+          <FeatureGrid items={READER_FEATURES} />
         </div>
       </section>
 

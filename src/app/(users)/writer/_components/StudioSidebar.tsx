@@ -26,6 +26,8 @@ import {
   Radar,
   ScrollText,
   Settings,
+  ShieldAlert,
+  Star,
   Store,
   UserRound,
   Users2,
@@ -95,10 +97,11 @@ function groupsFor(writerId: string | null): NavGroup[] {
           href: "/writer/analytics",
           label: "Visão geral",
           icon: LineChart,
-          exclude: ["/writer/analytics/audience", "/writer/analytics/readers"],
+          exclude: ["/writer/analytics/audience", "/writer/analytics/readers", "/writer/analytics/reviews"],
         },
         { href: "/writer/analytics/audience", label: "Audiência", icon: Radar },
         { href: "/writer/analytics/readers", label: "Leitores", icon: Users2 },
+        { href: "/writer/analytics/reviews", label: "Avaliações", icon: Star },
       ],
     },
     {
@@ -131,7 +134,7 @@ function isActive(pathname: string, item: NavItem) {
   return !(item.exclude ?? []).some((prefix) => pathname.startsWith(prefix));
 }
 
-export function StudioSidebar({ writer }: { writer: StudioWriter }) {
+export function StudioSidebar({ writer, needsDocument = false }: { writer: StudioWriter; needsDocument?: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [confirmLogout, setConfirmLogout] = useState(false);
@@ -263,9 +266,27 @@ export function StudioSidebar({ writer }: { writer: StudioWriter }) {
     </div>
   );
 
+  const DocumentNotice = () =>
+    needsDocument ? (
+      <div className="px-3 pb-3">
+        <Link
+          href="/writer/settings#identificacao"
+          onClick={close}
+          className="flex items-start gap-2.5 rounded-md border border-[#ecd3a6] bg-[#fbf1df] px-3 py-2.5 text-left transition-colors hover:border-[#d9b77a]"
+        >
+          <ShieldAlert className="mt-0.5 size-4 shrink-0 text-[var(--admin-warn)]" aria-hidden />
+          <span className="min-w-0 leading-tight">
+            <span className="block text-[12.5px] font-semibold text-[var(--liquid-ink)]">Informe seu CPF ou CNPJ</span>
+            <span className="mt-0.5 block text-[11px] text-[#7a5a22]">Obrigatório para todos os escritores</span>
+          </span>
+        </Link>
+      </div>
+    ) : null;
+
   const Rail = () => (
     <>
       <Brand />
+      <DocumentNotice />
       <CreateMenu />
       <ScrollArea className="min-h-0 flex-1 px-3 pb-4">
         <Nav />
@@ -283,8 +304,16 @@ export function StudioSidebar({ writer }: { writer: StudioWriter }) {
       <div className="sticky top-0 z-30 flex items-center gap-3 border-b border-[var(--admin-line)] bg-[var(--studio-rail)]/95 px-3 py-2 backdrop-blur md:hidden">
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="rounded-md" aria-label="Abrir menu">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="relative rounded-md"
+              aria-label={needsDocument ? "Abrir menu (CPF ou CNPJ pendente)" : "Abrir menu"}
+            >
               <Menu className="size-4" />
+              {needsDocument && (
+                <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-[var(--admin-warn)] ring-2 ring-[var(--studio-rail)]" aria-hidden />
+              )}
             </Button>
           </SheetTrigger>
           <SheetContent side="left" className="studio-shell flex w-[284px] flex-col gap-0 border-[var(--admin-line)] bg-[var(--studio-rail)] p-0">

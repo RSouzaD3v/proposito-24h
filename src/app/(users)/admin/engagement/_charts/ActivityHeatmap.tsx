@@ -62,7 +62,7 @@ export function ActivityHeatmap({ cells }: { cells: { dow: number; hour: number;
         </span>
       </div>
 
-      <table className="sr-only">
+      <div className="sr-only"><table>
         <caption>Ações por dia da semana e hora</caption>
         <thead>
           <tr>
@@ -82,7 +82,7 @@ export function ActivityHeatmap({ cells }: { cells: { dow: number; hour: number;
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </div>
   );
 }

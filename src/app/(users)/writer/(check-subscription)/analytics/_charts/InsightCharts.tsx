@@ -44,7 +44,7 @@ function ChartTooltip({
 
 function DataTable({ caption, headers, rows }: { caption: string; headers: string[]; rows: (string | number)[][] }) {
   return (
-    <table className="sr-only">
+    <div className="sr-only"><table>
       <caption>{caption}</caption>
       <thead>
         <tr>{headers.map((header) => <th key={header}>{header}</th>)}</tr>
@@ -54,7 +54,7 @@ function DataTable({ caption, headers, rows }: { caption: string; headers: strin
           <tr key={row[0]}>{row.map((cell, index) => <td key={index}>{cell}</td>)}</tr>
         ))}
       </tbody>
-    </table>
+    </table></div>
   );
 }
 

@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Check } from "lucide-react";
+import { Check, LockKeyhole } from "lucide-react";
 import S3Uploader from "@/components/S3Uploader";
 import { AuthHeading, AuthShell } from "@/components/auth/auth-shell";
 import {
@@ -14,9 +14,11 @@ import {
   authInputClass,
   authLinkClass,
 } from "@/components/auth/auth-fields";
+import { DocumentField, WhatsappField } from "@/components/auth/identity-fields";
 import { Input } from "@/components/ui/input";
 import { OptimizedImage } from "@/components/ui/optimized-image";
 import { readableOn } from "@/lib/readable-on";
+import { documentError, whatsappError, whatsappPayload } from "@/lib/br-identity";
 
 const BASE_DOMAIN = process.env.NEXT_PUBLIC_BASE_DOMAIN || "devotionalapp.com.br";
 
@@ -131,6 +133,8 @@ export default function RegistrarEscritorPage() {
     logoUrl: "",
     colorPrimary: "#0dcaf0",
     colorSecondary: "#f1f5f9",
+    cpfCnpj: "",
+    whatsapp: "",
   });
   const [slugEdited, setSlugEdited] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -159,19 +163,38 @@ export default function RegistrarEscritorPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+
+    const invalid = documentError(form.cpfCnpj) ?? whatsappError(form.whatsapp);
+    if (invalid) {
+      setError(invalid);
+      document.getElementById(documentError(form.cpfCnpj) ? "cpfCnpj" : "whatsapp")?.focus();
+      return;
+    }
+
     setLoading(true);
 
     try {
+      const { whatsapp, ...rest } = form;
+      const phone = whatsappPayload(whatsapp);
       const res = await fetch("/api/v1/auth/web/register-writer", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, slug: trimSlug(form.slug) }),
+        body: JSON.stringify({ ...rest, slug: trimSlug(form.slug), ...(phone ? { whatsapp: phone } : {}) }),
       });
 
-      const data = await res.json();
+      const data = (await res.json().catch(() => ({}))) as { message?: string | string[]; code?: string };
 
       if (!res.ok) {
-        setError(data.message || "Erro ao registrar.");
+        const message = Array.isArray(data.message) ? data.message[0] : data.message;
+        setError(
+          message ||
+            (res.status === 403
+              ? "Esta conta não pode ser usada. Se acha que é um engano, fale com o suporte."
+              : res.status === 409
+                ? "Já existe um cadastro com estes dados."
+                : "Erro ao registrar."),
+        );
+        if (res.status === 400 && /cpf|cnpj/i.test(message ?? "")) document.getElementById("cpfCnpj")?.focus();
         setLoading(false);
         return;
       }
@@ -293,6 +316,30 @@ export default function RegistrarEscritorPage() {
             required
             showStrength
           />
+        </FormSection>
+
+        <FormSection
+          title="Identificação"
+          description="Pedimos o CPF ou CNPJ de todo escritor para proteger os leitores e para você poder receber pagamentos."
+        >
+          <div className="grid gap-5 sm:grid-cols-2">
+            <DocumentField
+              id="cpfCnpj"
+              value={form.cpfCnpj}
+              onChange={(cpfCnpj) => setForm((current) => ({ ...current, cpfCnpj }))}
+              hint="Pessoa física (CPF) ou jurídica (CNPJ)."
+            />
+            <WhatsappField
+              id="whatsapp"
+              value={form.whatsapp}
+              onChange={(whatsapp) => setForm((current) => ({ ...current, whatsapp }))}
+              hint="Só para avisos importantes da equipe."
+            />
+          </div>
+          <p className="-mt-1 flex items-start gap-2 text-[13px] leading-snug text-[var(--liquid-muted)]">
+            <LockKeyhole className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+            Seus dados não aparecem para os leitores. O documento não pode ser trocado depois sem falar com o suporte.
+          </p>
         </FormSection>
 
         <FormSection title="Identidade visual" description="Opcional. Você pode alterar depois no seu perfil.">

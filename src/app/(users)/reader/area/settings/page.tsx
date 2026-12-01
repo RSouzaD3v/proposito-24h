@@ -7,6 +7,13 @@ import { SettingsGroup, SettingsLink } from "@/components/settings/SettingsList"
 import { SignOutButton } from "@/components/settings/SignOutButton";
 import { ThemeSwitch } from "./_components/ThemeSwitch";
 import { ReplayTourButton } from "../_components/tour/ReplayTourButton";
+import type { MyReview } from "@/components/reviews/ReviewDialog";
+import { ReaderContactForm } from "./_components/ReaderContactForm";
+import { WriterFeedback } from "./_components/WriterFeedback";
+
+type ReaderContact = { name: string | null; email: string; whatsapp: string | null };
+type WriterReviewState = { review: MyReview | null; canReview: boolean };
+type Complaint = { id: string; status: "OPEN" | "RESOLVED" | "DISMISSED"; writer: { name: string } };
 
 function initials(name: string | null, email: string) {
   const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
@@ -20,6 +27,17 @@ export default async function SettingsPage() {
     apiGetOrNull<{ isActive: boolean }>("/billing/subscription").catch(() => null),
   ]);
   const writerName = profile?.writer?.name.trim();
+  const writerId = profile?.writer?.id ?? profile?.writerId ?? null;
+
+  // Recursos novos: se a API falhar, a tela continua com o restante das configurações.
+  const [contact, writerReview, complaints] = await Promise.all([
+    apiGetOrNull<ReaderContact>("/reader/account/contact").catch(() => null),
+    writerId
+      ? apiGetOrNull<WriterReviewState>(`/reader/writers/${encodeURIComponent(writerId)}/review`).catch(() => null)
+      : null,
+    writerId ? apiGetOrNull<Complaint[]>("/reader/complaints").catch(() => null) : null,
+  ]);
+  const openComplaints = (complaints ?? []).filter((complaint) => complaint.status === "OPEN").length;
 
   return (
     <div className="mx-auto max-w-xl px-4 py-8">
@@ -56,6 +74,24 @@ export default async function SettingsPage() {
             />
           )}
         </SettingsGroup>
+
+        {writerId && writerName && writerReview && (
+          <SettingsGroup title={`Sobre ${writerName}`}>
+            <WriterFeedback
+              writerId={writerId}
+              writerName={writerName}
+              initialReview={writerReview.review}
+              canReview={writerReview.canReview}
+              openComplaints={openComplaints}
+            />
+          </SettingsGroup>
+        )}
+
+        {contact && (
+          <SettingsGroup title="Contato">
+            <ReaderContactForm initialWhatsapp={contact.whatsapp} />
+          </SettingsGroup>
+        )}
 
         <SettingsGroup title="Aparência">
           <ThemeSwitch />

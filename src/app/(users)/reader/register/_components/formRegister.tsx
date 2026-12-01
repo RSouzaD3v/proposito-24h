@@ -14,10 +14,12 @@ import {
   authInputClass,
   authLinkClass,
 } from "@/components/auth/auth-fields";
+import { WhatsappField } from "@/components/auth/identity-fields";
+import { whatsappError, whatsappPayload } from "@/lib/br-identity";
 
 export function ReaderRegister({ writer }: { writer?: { slug?: string } }) {
   const router = useRouter();
-  const [form, setForm] = React.useState({ name: "", email: "", password: "", agree: true });
+  const [form, setForm] = React.useState({ name: "", email: "", password: "", whatsapp: "", agree: true });
   const [loading, setLoading] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -27,6 +29,12 @@ export function ReaderRegister({ writer }: { writer?: { slug?: string } }) {
       setError("É necessário aceitar os termos para continuar.");
       return;
     }
+    const invalidPhone = whatsappError(form.whatsapp);
+    if (invalidPhone) {
+      setError(invalidPhone);
+      document.getElementById("whatsapp")?.focus();
+      return;
+    }
 
     setLoading(true);
     setError(null);
@@ -34,12 +42,19 @@ export function ReaderRegister({ writer }: { writer?: { slug?: string } }) {
       const res = await fetch("/api/v1/auth/web/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: form.name, email: form.email, password: form.password, writerSlug: writer?.slug }),
+        body: JSON.stringify({
+          name: form.name,
+          email: form.email,
+          password: form.password,
+          writerSlug: writer?.slug,
+          ...(whatsappPayload(form.whatsapp) ? { whatsapp: whatsappPayload(form.whatsapp) } : {}),
+        }),
       });
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({} as any));
-        setError(err.message || "Não foi possível concluir o cadastro.");
+        const message = Array.isArray(err.message) ? err.message[0] : err.message;
+        setError(message || "Não foi possível concluir o cadastro.");
         setLoading(false);
         return;
       }
@@ -90,6 +105,13 @@ export function ReaderRegister({ writer }: { writer?: { slug?: string } }) {
         minLength={6}
         required
         showStrength
+      />
+
+      <WhatsappField
+        id="whatsapp"
+        value={form.whatsapp}
+        onChange={(whatsapp) => setForm((f) => ({ ...f, whatsapp }))}
+        hint="Opcional. Só para avisos importantes, como renovação da assinatura."
       />
 
       <div className="flex items-start gap-2.5">

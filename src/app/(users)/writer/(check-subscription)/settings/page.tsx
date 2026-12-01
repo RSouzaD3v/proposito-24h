@@ -7,13 +7,17 @@ import { SignOutButton } from "@/components/settings/SignOutButton";
 import { formatDate } from "@/components/subscriptions/billing";
 import type { WriterOverview } from "@/components/subscriptions/writer-offer";
 import { apiGetOrNull } from "@/lib/api/server";
+import { siteUrl } from "@/lib/site-url";
+import type { WriterContact } from "../../_components/DocumentStatus";
+import { IdentityContactSection } from "./_components/IdentityContactSection";
 
 type WriterProfile = { id: string; slug: string; name: string; logoUrl: string | null };
 
 export default async function WriterSettingsPage() {
-  const [profile, overview] = await Promise.all([
+  const [profile, overview, contact] = await Promise.all([
     apiGetOrNull<WriterProfile>("/writer/profile"),
     apiGetOrNull<WriterOverview>("/billing/writer-subscription").catch(() => null),
+    apiGetOrNull<WriterContact>("/writer/account/contact").catch(() => null),
   ]);
   const baseDomain = process.env.NEXT_PUBLIC_BASE_DOMAIN || "devotionalapp.com.br";
   const name = profile?.name.trim() ?? "";
@@ -41,6 +45,15 @@ export default async function WriterSettingsPage() {
       )}
 
       <div className="grid gap-7">
+        <div id="identificacao" className="scroll-mt-20">
+          <SettingsGroup title="Identificação e contato">
+            <IdentityContactSection
+              initial={contact}
+              publicUrl={profile ? `${siteUrl()}/escritores/${profile.slug}` : null}
+            />
+          </SettingsGroup>
+        </div>
+
         <SettingsGroup title="Assinatura e recebimentos">
           <SettingsLink
             href="/writer/subscription"

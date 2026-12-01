@@ -114,7 +114,7 @@ export function GrowthChart({ data }: { data: GrowthMonth[] }) {
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <table className="sr-only">
+      <div className="sr-only"><table>
         <caption>{meta.label} por mês</caption>
         <tbody>
           {points.map((point) => (
@@ -124,7 +124,7 @@ export function GrowthChart({ data }: { data: GrowthMonth[] }) {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </div>
   );
 }

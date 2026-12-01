@@ -32,6 +32,8 @@ type Props = {
   lockedFrom?: number;
   /** Opções de compra/assinatura mostradas quando há capítulos bloqueados. */
   paywall?: ReactNode;
+  /** Conteúdo extra no fim da página do livro (ex.: avaliações do leitor). */
+  footer?: ReactNode;
 };
 
 const PAYWALL_ID = "desbloquear";
@@ -44,7 +46,7 @@ function scrollToPaywall() {
 // Tempo no capítulo para contar como lido: folhear não entra nas métricas do escritor.
 const PROGRESS_DWELL_MS = 3000;
 
-export default function BookFormatContent({ bookId, title, subtitle, description, coverUrl, pdfUrl, chapters, libraryHref, trackProgress = false, serverProgress = null, lockedFrom, paywall }: Props) {
+export default function BookFormatContent({ bookId, title, subtitle, description, coverUrl, pdfUrl, chapters, libraryHref, trackProgress = false, serverProgress = null, lockedFrom, paywall, footer }: Props) {
   const [reading, setReading] = useState(false);
   const [storedIndex, setIndex] = useLocalStorage<number>(`reader:${bookId}:chapterIndex`, 0);
   const locked = lockedFrom !== undefined;
@@ -199,6 +201,8 @@ export default function BookFormatContent({ bookId, title, subtitle, description
             </ol>
           </section>
         )}
+
+        {footer}
       </div>
     </>
   );

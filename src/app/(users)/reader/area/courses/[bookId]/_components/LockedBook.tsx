@@ -2,6 +2,7 @@ import { Lock } from "lucide-react";
 import SubscribeWidget from "@/components/subscriptions/SubscribeWidget";
 import BookFormatContent from "./BookFormatContent";
 import { BookHero } from "./BookHero";
+import { BookReview } from "./BookReview";
 import { BuyButton } from "./BuyButton";
 
 export type LockedBookData = {
@@ -88,6 +89,7 @@ export function LockedBook({
         libraryHref={backHref}
         lockedFrom={sample}
         paywall={<Paywall bookId={bookId} book={book} preview={preview} hasSample />}
+        footer={preview ? undefined : <BookReview bookId={bookId} title={book.title} />}
         chapters={book.chapters.map((chapter) => ({
           title: chapter.title,
           subtitle: chapter.subtitle ?? "",
@@ -125,6 +127,8 @@ export function LockedBook({
             </ol>
           </section>
         )}
+
+        {!preview && <BookReview bookId={bookId} title={book.title} />}
       </div>
     </>
   );

@@ -124,7 +124,7 @@ export function DailyActivityChart({ data }: { data: DailyRow[] }) {
       </div>
       <p className="mt-2 text-[11px] text-[var(--liquid-muted)]">{METRICS[metric].hint}</p>
 
-      <table className="sr-only">
+      <div className="sr-only"><table>
         <caption>{METRICS[metric].label} por dia</caption>
         <thead>
           <tr>
@@ -144,7 +144,7 @@ export function DailyActivityChart({ data }: { data: DailyRow[] }) {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { apiGetOrNull } from "@/lib/api/server";
 import { notFound } from "next/navigation";
 import { requireAdmin } from "../../_lib/auth";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter,
@@ -48,6 +48,12 @@ export default async function AdminWriterDetail({
           <p className="text-sm text-muted-foreground">Análise do escritor • Período {r.toUpperCase()}</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline" size="sm" className="bg-white">
+            <Link href={`/admin/moderation/writer/${writer.id}`}>
+              <ShieldAlert />
+              Moderação e reputação
+            </Link>
+          </Button>
           {/* {writer.domains.map((d, i) => (
             <Badge key={i} variant={d.isPrimary ? "default" : "secondary"}>
               {d.host} {d.isPrimary ? "(primário)" : ""}

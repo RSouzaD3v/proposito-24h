@@ -25,6 +25,13 @@ export default async function ReaderRegisterPage() {
             ) : (
               "A conta de leitor é criada pelo endereço do escritor que você acompanha. Abra o link que ele compartilhou."
             )}{" "}
+            {!subdomain && (
+              <>
+                <Link href="/escritores" className={authLinkClass}>
+                  Conhecer escritores
+                </Link>{" "}
+              </>
+            )}
             <Link href="/docs/leitor#criar-conta" className={authLinkClass}>
               Saiba mais
             </Link>

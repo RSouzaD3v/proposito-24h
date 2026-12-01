@@ -14,6 +14,12 @@ import {
   authLinkClass,
 } from "@/components/auth/auth-fields";
 
+/** Mensagens da API para contas bloqueadas (o NextAuth repassa só o código). */
+const LOGIN_ERRORS: Record<string, string> = {
+  ACCOUNT_BANNED: "Esta conta não pode ser usada. Se acha que é um engano, fale com o suporte.",
+  WRITER_SUSPENDED: "O acesso a este estúdio está suspenso. Fale com o suporte para entender o motivo.",
+};
+
 export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -42,7 +48,7 @@ export function LoginForm() {
       router.push("/redirector");
       return;
     }
-    setError("E-mail ou senha incorretos.");
+    setError((result?.error && LOGIN_ERRORS[result.error]) || "E-mail ou senha incorretos.");
     setLoading(false);
   };
 

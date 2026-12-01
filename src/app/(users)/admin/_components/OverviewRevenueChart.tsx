@@ -128,7 +128,7 @@ export function OverviewRevenueChart({ data }: { data: RevenueDay[] }) {
         </ResponsiveContainer>
       </div>
 
-      <table className="sr-only">
+      <div className="sr-only"><table>
         <caption>{isRevenue ? "Receita líquida por dia" : "Vendas por dia"}</caption>
         <thead>
           <tr>
@@ -146,7 +146,7 @@ export function OverviewRevenueChart({ data }: { data: RevenueDay[] }) {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </div>
   );
 }

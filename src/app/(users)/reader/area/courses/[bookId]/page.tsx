@@ -1,4 +1,5 @@
 import BookFormatContent from "./_components/BookFormatContent";
+import { BookReview } from "./_components/BookReview";
 import { LockedBook, type LockedBookData } from "./_components/LockedBook";
 import { BackButton } from "@/components/ui/back-button";
 import { apiGetOrNull } from "@/lib/api/server";
@@ -35,6 +36,7 @@ export default async function BookDetailsPage({ params }: { params: Promise<{ bo
       description={book.description}
       coverUrl={book.coverUrl}
       pdfUrl={book.pdfUrl ?? null}
+      footer={<BookReview bookId={bookId} title={book.title} />}
       chapters={book.chapters.map((chapter) => ({
         title: chapter.title,
         subtitle: chapter.subtitle ?? "",

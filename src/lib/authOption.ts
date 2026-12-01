@@ -1,6 +1,9 @@
 import CredentialsProvider from "next-auth/providers/credentials";
 import type { AuthOptions, SessionStrategy } from "next-auth";
 
+/** Recusas de login com mensagem própria (o formulário traduz o código). */
+export const LOGIN_BLOCK_CODES = ["ACCOUNT_BANNED", "WRITER_SUSPENDED"];
+
 export const authOptions: AuthOptions = {
   session: { strategy: "jwt" as SessionStrategy },
   providers: [
@@ -22,7 +25,14 @@ export const authOptions: AuthOptions = {
           body: JSON.stringify({ email: credentials.email, password: credentials.password }),
           cache: "no-store",
         });
-        if (!response.ok) return null;
+        if (!response.ok) {
+          // Conta banida ou estúdio suspenso: o código chega ao formulário em `result.error`.
+          if (response.status === 403) {
+            const data = (await response.json().catch(() => ({}))) as { code?: string };
+            if (data.code && LOGIN_BLOCK_CODES.includes(data.code)) throw new Error(data.code);
+          }
+          return null;
+        }
         return (await response.json()) as any;
       },
     }),

@@ -7,6 +7,8 @@ import { requireAdmin } from "../_lib/auth";
 import { formatDate, INT, SUBSCRIPTION_STATUS } from "../_lib/format";
 import { PageHeader } from "../_components/StatTile";
 import { timeAgo } from "../_components/ActivityFeed";
+import { ReaderBanButton } from "../moderation/_components/ModerationControls";
+import { formatWhatsapp, whatsappLink } from "../moderation/_lib/moderation";
 
 export const metadata = { title: "Leitores · Admin" };
 
@@ -17,6 +19,9 @@ type Reader = {
   createdAt: string;
   lastAccess: string | null;
   deletedAt: string | null;
+  bannedAt: string | null;
+  banReason: string | null;
+  whatsapp: string | null;
   freePlan: boolean;
   writer: { id: string; name: string } | null;
   subscription: { status: string; lifetime: boolean } | null;
@@ -32,7 +37,7 @@ type ReadersResponse = {
   readers: Reader[];
 };
 
-type Filter = "all" | "active" | "inactive" | "never" | "subscribers" | "app" | "deleted";
+type Filter = "all" | "active" | "inactive" | "never" | "subscribers" | "app" | "banned" | "deleted";
 
 const FILTERS: { key: Filter; label: string }[] = [
   { key: "all", label: "Todos" },
@@ -41,6 +46,7 @@ const FILTERS: { key: Filter; label: string }[] = [
   { key: "app", label: "Com app" },
   { key: "inactive", label: "Inativos (30d+)" },
   { key: "never", label: "Nunca voltaram" },
+  { key: "banned", label: "Banidos" },
   { key: "deleted", label: "Excluídos" },
 ];
 
@@ -129,7 +135,7 @@ export default async function ReadersPage({
           </p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[860px] text-[13px]">
+            <table className="w-full min-w-[960px] text-[13px]">
               <thead>
                 <tr className="border-b border-[var(--admin-line)] bg-[#faf8f4] text-left text-xs text-[var(--liquid-muted)]">
                   <th className="px-5 py-2.5 font-medium">Leitor</th>
@@ -140,7 +146,10 @@ export default async function ReadersPage({
                   <th className="px-3 py-2.5 text-right font-medium" title="Devocionais · livros · destaques · quizzes">
                     Uso
                   </th>
-                  <th className="px-5 py-2.5 text-right font-medium">Compras</th>
+                  <th className="px-3 py-2.5 text-right font-medium">Compras</th>
+                  <th className="px-5 py-2.5 text-right font-medium">
+                    <span className="sr-only">Ações</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -155,12 +164,35 @@ export default async function ReadersPage({
                   return (
                     <tr key={reader.id} className="border-b border-[var(--admin-line-soft)] last:border-0 hover:bg-[#faf8f4]">
                       <td className="max-w-[260px] px-5 py-2.5">
-                        <p className="truncate font-medium text-[var(--liquid-ink)]">
-                          {reader.deletedAt ? "Conta excluída" : reader.name || "Sem nome"}
+                        <p className="flex items-center gap-1.5 font-medium text-[var(--liquid-ink)]">
+                          <span className="truncate">{reader.deletedAt ? "Conta excluída" : reader.name || "Sem nome"}</span>
+                          {reader.bannedAt && (
+                            <span
+                              className="shrink-0 rounded-full bg-[#f6e2dd] px-2 py-0.5 text-[11px] font-semibold text-[#9c3524]"
+                              title={`Banido em ${formatDate(reader.bannedAt)}${reader.banReason ? ` · ${reader.banReason}` : ""}`}
+                            >
+                              Banido
+                            </span>
+                          )}
                         </p>
                         <p className="truncate text-xs text-[var(--liquid-muted)]">
                           {reader.deletedAt ? `em ${formatDate(reader.deletedAt)}` : reader.email} · desde {formatDate(reader.createdAt)}
                         </p>
+                        {reader.whatsapp && !reader.deletedAt && (
+                          <a
+                            href={whatsappLink(reader.whatsapp)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="block truncate text-xs tabular-nums text-[var(--liquid-muted)] underline-offset-4 hover:text-[var(--liquid-ink)] hover:underline"
+                          >
+                            WhatsApp {formatWhatsapp(reader.whatsapp)}
+                          </a>
+                        )}
+                        {reader.bannedAt && reader.banReason && (
+                          <p className="truncate text-xs text-[#9c3524]" title={reader.banReason}>
+                            Motivo: {reader.banReason}
+                          </p>
+                        )}
                       </td>
                       <td className="max-w-[160px] truncate px-3 py-2.5">
                         {reader.writer ? (
@@ -196,8 +228,17 @@ export default async function ReadersPage({
                       >
                         {usage ? INT.format(usage) : <span className="text-[var(--liquid-muted)]">0</span>}
                       </td>
-                      <td className="px-5 py-2.5 text-right tabular-nums">
+                      <td className="px-3 py-2.5 text-right tabular-nums">
                         {reader.stats.purchases || <span className="text-[var(--liquid-muted)]">0</span>}
+                      </td>
+                      <td className="px-5 py-2.5 text-right">
+                        {!reader.deletedAt && (
+                          <ReaderBanButton
+                            readerId={reader.id}
+                            readerLabel={reader.name || reader.email}
+                            banned={Boolean(reader.bannedAt)}
+                          />
+                        )}
                       </td>
                     </tr>
                   );
