@@ -42,14 +42,6 @@ export function ReadingText({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function ReadingHighlight({ children }: { children: React.ReactNode }) {
-  return (
-    <blockquote className="reader-serif whitespace-pre-line text-center text-[1.625rem] leading-[1.5] text-[var(--liquid-ink)]">
-      {children}
-    </blockquote>
-  );
-}
-
 export function ReadingAudio({ src }: { src?: string | null }) {
   if (!src) return null;
   return (

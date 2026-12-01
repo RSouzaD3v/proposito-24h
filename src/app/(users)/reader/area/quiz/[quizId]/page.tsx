@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { QuizPlayer } from "./_components/QuizPlayer";
+import { RestartQuizButton } from "./_components/RestartQuizButton";
 
 interface PageProps {
   params: Promise<{ quizId: string }>;
@@ -28,7 +29,7 @@ export default async function ReaderQuizPlayPage({
   if (!opened) notFound();
 
   /**
-   * 4) Se já finalizou, bloqueia replay
+   * 4) Já finalizado: mostra o resultado e permite recomeçar do zero.
    */
   if (opened.completed) {
     return (
@@ -46,9 +47,12 @@ export default async function ReaderQuizPlayPage({
           Pontuação final: {opened.score}
         </p>
 
-        <Link href="/reader/area/quiz">
-          <Button>Voltar aos quizzes</Button>
-        </Link>
+        <div className="flex flex-col sm:flex-row gap-2 justify-center">
+          <RestartQuizButton quizId={quizId} />
+          <Button asChild variant="outline">
+            <Link href="/reader/area/quiz">Voltar aos quizzes</Link>
+          </Button>
+        </div>
       </div>
     );
   }

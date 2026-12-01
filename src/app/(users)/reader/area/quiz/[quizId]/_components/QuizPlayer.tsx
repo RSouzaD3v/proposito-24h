@@ -1,10 +1,11 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { RestartQuizButton } from "./RestartQuizButton";
 
 interface QuizPlayerProps {
   quiz: {
@@ -33,11 +34,22 @@ export function QuizPlayer({
 }: QuizPlayerProps) {
   const [isPending, startTransition] = useTransition();
 
+  // Depois de recomeçar, nenhuma pergunta conta como respondida.
+  const [answeredIds, setAnsweredIds] = useState(session.answeredIds);
   const [currentIndex, setCurrentIndex] = useState(() => {
     return questions.findIndex(
       (q) => !session.answeredIds.includes(q.id)
     );
   });
+  const [hasAnswered, setHasAnswered] = useState(session.answeredIds.length > 0);
+
+  function handleRestarted() {
+    setAnsweredIds([]);
+    setSelectedOption(null);
+    setFeedback(null);
+    setHasAnswered(false);
+    setCurrentIndex(questions.length > 0 ? 0 : -1);
+  }
 
   const [selectedOption, setSelectedOption] =
     useState<string | null>(null);
@@ -68,6 +80,7 @@ export function QuizPlayer({
       const res = (await response.json()) as { correct?: boolean };
 
       setFeedback(res.correct ? "correct" : "wrong");
+      setHasAnswered(true);
 
       setTimeout(() => {
         setFeedback(null);
@@ -76,7 +89,7 @@ export function QuizPlayer({
         const nextIndex = questions.findIndex(
           (q, idx) =>
             idx > currentIndex &&
-            !session.answeredIds.includes(q.id)
+            !answeredIds.includes(q.id)
         );
 
         setCurrentIndex(nextIndex === -1 ? -1 : nextIndex);
@@ -99,9 +112,12 @@ export function QuizPlayer({
           Você concluiu o quiz <strong>{quiz.title}</strong>.
         </p>
 
-        <Button asChild>
-          <a href="/reader/area/quiz">Voltar aos quizzes</a>
-        </Button>
+        <div className="flex flex-col sm:flex-row gap-2 justify-center">
+          <RestartQuizButton quizId={quiz.id} onRestarted={handleRestarted} />
+          <Button asChild variant="outline">
+            <Link href="/reader/area/quiz">Voltar aos quizzes</Link>
+          </Button>
+        </div>
       </div>
     );
   }
@@ -112,11 +128,22 @@ export function QuizPlayer({
 
   return (
     <div className="max-w-xl mx-auto mt-8 space-y-4">
-                <Link href={"/reader/area/quiz"}>
-            <Button className="cursor-pointer my-2">
-                Voltar
-            </Button>
+      <div className="flex items-center justify-between gap-2 my-2">
+        <Link href={"/reader/area/quiz"}>
+          <Button className="cursor-pointer">
+            Voltar
+          </Button>
         </Link>
+        {hasAnswered && (
+          <RestartQuizButton
+            quizId={quiz.id}
+            label="Recomeçar"
+            variant="ghost"
+            size="sm"
+            onRestarted={handleRestarted}
+          />
+        )}
+      </div>
       <h1 className="text-lg font-semibold text-center">
         {quiz.title}
       </h1>

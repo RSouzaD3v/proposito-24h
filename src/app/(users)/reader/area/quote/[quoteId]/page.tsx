@@ -2,7 +2,7 @@ import { apiFetch, apiGet } from "@/lib/api/server";
 import type { ReaderProfile } from "@/lib/api/types";
 import { notFound } from "next/navigation";
 import { CompleteStep } from "../../_components/CompleteStep";
-import { ReadingHighlight, ReadingScene } from "../../_components/ReadingScene";
+import { ReadingScene, ReadingText } from "../../_components/ReadingScene";
 import { ScreenSubscription } from "../../_components/ScreenSubscription";
 import { resolveReaderBackHref } from "@/lib/readerBackHref";
 
@@ -20,7 +20,7 @@ export default async function QuoteDetails({ params, searchParams }: { params: P
 
   return (
     <ReadingScene imageUrl={item.imageUrl} backHref={backHref} eyebrow="Reflexão do dia" title={item.nameAuthor} scene="reader-scene-dusk">
-      <ReadingHighlight>{item.content}</ReadingHighlight>
+      <ReadingText>{item.content}</ReadingText>
       <CompleteStep kind="quote" id={item.id} completed={item.completed} />
     </ReadingScene>
   );
