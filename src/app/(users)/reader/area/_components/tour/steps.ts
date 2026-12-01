@@ -19,7 +19,7 @@ export const READER_TOUR_STEPS: TourStep[] = [
   {
     target: "journey-today",
     title: "Sua jornada de hoje",
-    body: "Todo dia chegam quatro passos: uma reflexão, a Palavra, o devocional e uma oração. Toque em um passo para ler. Quando houver áudio, dá para ouvir ali mesmo. O círculo fica verde quando você conclui.",
+    body: "Todo dia chegam quatro passos: uma citação, uma passagem, o devocional e uma oração. Toque em um passo para ler. Quando houver áudio, dá para ouvir ali mesmo. O círculo fica verde quando você conclui.",
   },
   {
     target: "week",

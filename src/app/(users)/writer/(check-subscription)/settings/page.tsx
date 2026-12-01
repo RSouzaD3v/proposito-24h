@@ -1,4 +1,4 @@
-import { CircleHelp, CreditCard, Layers, Palette, UserRound, Wallet } from "lucide-react";
+import { CircleHelp, CreditCard, Layers, UserRound, Wallet } from "lucide-react";
 import { OptimizedImage } from "@/components/ui/optimized-image";
 import { WriterShell } from "@/components/ui/writer-shell";
 import { ChangePassword } from "@/components/settings/ChangePassword";
@@ -77,12 +77,6 @@ export default async function WriterSettingsPage() {
 
         <SettingsGroup title="Sua plataforma">
           <SettingsLink href="/writer/profile" icon={UserRound} title="Perfil e marca" description="Nome do app, logo e cores" />
-          <SettingsLink
-            href="/writer/personalization"
-            icon={Palette}
-            title="Personalização"
-            description="Cores da área do leitor"
-          />
           {profile && (
             <SettingsLink
               href={`/writer/${profile.id}/plans`}

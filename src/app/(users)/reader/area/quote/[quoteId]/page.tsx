@@ -19,7 +19,7 @@ export default async function QuoteDetails({ params, searchParams }: { params: P
   const item = result.data;
 
   return (
-    <ReadingScene imageUrl={item.imageUrl} backHref={backHref} eyebrow="Reflexão do dia" title={item.nameAuthor} scene="reader-scene-dusk">
+    <ReadingScene imageUrl={item.imageUrl} backHref={backHref} eyebrow="Citação do dia" title={item.nameAuthor} scene="reader-scene-dusk">
       <ReadingText>{item.content}</ReadingText>
       <CompleteStep kind="quote" id={item.id} completed={item.completed} />
     </ReadingScene>

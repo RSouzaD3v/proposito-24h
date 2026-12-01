@@ -17,6 +17,7 @@ import TeacherBibleAI from "@/components/TeacherBibleAi";
 import { TrackAccess } from "@/components/TrackAccess";
 import { WriterShell } from "@/components/ui/writer-shell";
 import { ReaderTour } from "./_components/tour/ReaderTour";
+import { themeBootScript } from "@/lib/reader-themes";
 
 export default async function ReaderLayout({
   children,
@@ -48,7 +49,7 @@ export default async function ReaderLayout({
       {/* Aplica o tema antes da primeira pintura, para não piscar claro no modo escuro. */}
       <script
         dangerouslySetInnerHTML={{
-          __html: `try{if(localStorage.getItem("themeMode")==="dark")document.documentElement.classList.add("dark")}catch(e){}`,
+          __html: themeBootScript(),
         }}
       />
       <ThemeWriterProvider>

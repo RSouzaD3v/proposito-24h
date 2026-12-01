@@ -18,7 +18,6 @@ import {
   LogOut,
   Menu,
   MessageSquareWarning,
-  Paintbrush,
   ShieldAlert,
   Smartphone,
   Star,
@@ -74,7 +73,6 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: "Conteúdo",
     items: [
-      { href: "/admin/personalization", label: "Personalização", icon: Paintbrush },
       { href: "/admin/game", label: "Game", icon: Gamepad2 },
       { href: "/admin/quiz", label: "Quiz", icon: ListChecks },
       { href: "/admin/purposes", label: "Propósitos de oração", icon: HandHeart },

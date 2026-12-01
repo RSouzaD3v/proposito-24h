@@ -246,10 +246,9 @@ export const WRITER_DOCS: DocSection[] = [
         link: { href: "/writer/profile", label: "Abrir Mais Recursos" },
       },
       {
-        id: "personalizacao",
-        title: "Personalização completa das cores",
-        summary: "Ative a personalização para definir cores de fundo, botões e textos da área do leitor.",
-        link: { href: "/writer/personalization", label: "Abrir Personalização" },
+        id: "tema-do-leitor",
+        title: "Cores da área do leitor",
+        summary: "Cada leitor escolhe o próprio tema de cores e o modo claro ou escuro, no app e no site, em Configurações > Aparência.",
       },
     ],
   },

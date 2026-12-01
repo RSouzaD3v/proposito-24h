@@ -19,8 +19,8 @@ interface Step {
 export function buildSteps(home: ReaderHome): Step[] {
   const { quote, verse, devotional, prayer } = home;
   return [
-    { key: "quote", label: "Reflexão", title: quote?.nameAuthor, empty: "Nenhuma citação hoje", href: `/reader/area/quote/${quote?.id}`, scene: "reader-scene-dusk", icon: Quote, item: quote },
-    { key: "verse", label: "Palavra", title: verse?.reference, empty: "Nenhum versículo hoje", href: `/reader/area/verse/${verse?.id}`, scene: "reader-scene-night", icon: BookOpen, item: verse },
+    { key: "quote", label: "Citação", title: quote?.nameAuthor, empty: "Nenhuma citação hoje", href: `/reader/area/quote/${quote?.id}`, scene: "reader-scene-dusk", icon: Quote, item: quote },
+    { key: "verse", label: "Passagem", title: verse?.reference, empty: "Nenhum versículo hoje", href: `/reader/area/verse/${verse?.id}`, scene: "reader-scene-night", icon: BookOpen, item: verse },
     { key: "devotional", label: "Devocional", title: devotional?.title, empty: "Nenhum devocional hoje", href: `/reader/area/devotional/${devotional?.id}`, scene: "reader-scene-dawn", icon: Feather, item: devotional },
     { key: "prayer", label: "Oração", title: prayer?.title, empty: "Nenhuma oração hoje", href: `/reader/area/prayer/${prayer?.id}`, scene: "reader-scene-olive", icon: HandHeart, item: prayer },
   ];

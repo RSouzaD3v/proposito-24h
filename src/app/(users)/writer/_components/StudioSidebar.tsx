@@ -19,7 +19,6 @@ import {
   LineChart,
   LogOut,
   Menu,
-  Palette,
   PenLine,
   Plus,
   Quote,
@@ -108,7 +107,6 @@ function groupsFor(writerId: string | null): NavGroup[] {
       title: "Sua plataforma",
       items: [
         { href: "/writer/profile", label: "Perfil e marca", icon: UserRound },
-        { href: "/writer/personalization", label: "Personalização", icon: Palette },
         ...(writerId ? [{ href: `/writer/${writerId}/plans`, label: "Planos para leitores", icon: CreditCard }] : []),
       ],
     },
@@ -229,7 +227,7 @@ export function StudioSidebar({ writer, needsDocument = false }: { writer: Studi
   );
 
   const Footer = () => (
-    <div className="grid gap-2 border-t border-[var(--admin-line)] p-3">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 border-t border-[var(--admin-line)] p-3">
       {writer.slug && (
         <>
           <ShareLink
@@ -297,7 +295,7 @@ export function StudioSidebar({ writer, needsDocument = false }: { writer: Studi
 
   return (
     <>
-      <aside className="sticky top-0 hidden h-screen border-r border-[var(--admin-line)] bg-[var(--studio-rail)] md:flex md:flex-col">
+      <aside className="sticky top-0 hidden h-screen border-r border-[var(--admin-line)] bg-[var(--studio-rail)] min-w-0 overflow-x-hidden md:flex md:flex-col">
         <Rail />
       </aside>
 
@@ -369,7 +367,7 @@ function ShareLink({ title, url, display }: { title: string; url: string; displa
     <button
       type="button"
       onClick={copy}
-      className="group flex w-full items-center gap-2.5 rounded-md border border-[var(--admin-line)] bg-[var(--admin-surface)] px-3 py-2 text-left transition-colors hover:border-[#d3cbbd]"
+      className="group flex w-full min-w-0 items-center gap-2.5 rounded-md border border-[var(--admin-line)] bg-[var(--admin-surface)] px-3 py-2 text-left transition-colors hover:border-[#d3cbbd]"
       title={url}
     >
       <span className="min-w-0 flex-1 leading-tight">

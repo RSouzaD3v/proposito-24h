@@ -19,7 +19,7 @@ export default async function VerseDetails({ params, searchParams }: { params: P
   const item = result.data;
 
   return (
-    <ReadingScene imageUrl={item.imageUrl} backHref={backHref} eyebrow="Palavra do dia" title={item.reference} scene="reader-scene-night">
+    <ReadingScene imageUrl={item.imageUrl} backHref={backHref} eyebrow="Passagem do dia" title={item.reference} scene="reader-scene-night">
       <ReadingText>“{item.content}”</ReadingText>
       <CompleteStep kind="verse" id={item.id} completed={item.completed} />
     </ReadingScene>
