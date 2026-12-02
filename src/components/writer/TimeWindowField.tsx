@@ -1,6 +1,8 @@
 "use client";
 
 import { Clock } from "lucide-react";
+import { useCallback, useState } from "react";
+import { ApiClientError } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
 import { endTimeInput, endTimePayload, minuteToTime, WINDOW_PRESETS, windowError, type MinuteWindow } from "@/lib/devotional-window";
 
@@ -35,6 +37,45 @@ export function timeWindowError(value: TimeWindowValue): string | null {
   return value.allDay ? null : windowError(value.startTime, value.endTime);
 }
 
+/** Erros da API que dizem respeito ao horário: aparecem junto do campo. */
+export const WINDOW_ERROR_CODES = ["INVALID_TIME_WINDOW", "DEVOTIONAL_TIME_CONFLICT", "CONTENT_TIME_CONFLICT"];
+
+/**
+ * Estado do campo de horário para os formulários de versículo, frase e oração:
+ * validação local, payload para a API e erro de horário vindo do servidor.
+ */
+export function useTimeWindow() {
+  const [value, setValue] = useState<TimeWindowValue>(ALL_DAY);
+  const [error, setError] = useState<string | null>(null);
+  const change = useCallback((next: TimeWindowValue) => {
+    setValue(next);
+    setError(null);
+  }, []);
+  const load = useCallback((item: MinuteWindow) => setValue(timeWindowFrom(item)), []);
+  return {
+    value,
+    error,
+    change,
+    load,
+    reset: () => change(ALL_DAY),
+    /** Valida antes de enviar; false = mostra o erro no campo. */
+    validate: () => {
+      const invalid = timeWindowError(value);
+      setError(invalid);
+      return !invalid;
+    },
+    payload: () => timeWindowPayload(value),
+    /** true quando o erro da API era de horário (já exibido no campo). */
+    catchError: (err: unknown) => {
+      if (err instanceof ApiClientError && err.code && WINDOW_ERROR_CODES.includes(err.code)) {
+        setError(err.message);
+        return true;
+      }
+      return false;
+    },
+  };
+}
+
 const inputClass =
   "w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400 tabular-nums";
 
@@ -42,10 +83,13 @@ export function TimeWindowField({
   value,
   onChange,
   error,
+  subject = "este devocional",
 }: {
   value: TimeWindowValue;
   onChange: (value: TimeWindowValue) => void;
   error?: string | null;
+  /** Como o texto de ajuda se refere ao conteúdo ("este versículo", "esta oração"...). */
+  subject?: string;
 }) {
   const isPreset = (start: string, end: string) =>
     !value.allDay && value.startTime === start && endTimePayload(value.endTime) === end;
@@ -135,7 +179,7 @@ export function TimeWindowField({
       <p id="time-window-help" className="mt-2 flex items-start gap-1.5 text-xs text-gray-500">
         <Clock className="mt-px size-3.5 shrink-0" aria-hidden />
         <span>
-          Horário de Brasília. Fora da faixa, o leitor não vê este devocional.
+          Horário de Brasília. Fora da faixa, o leitor não vê {subject}.
           {!value.allDay && " Término 00:00 = meia-noite (fim do dia)."}
         </span>
       </p>

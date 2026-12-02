@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ButtonSpinner } from "@/components/ui/loading-state";
 import { ApiClientError, apiClient, errorMessage } from "@/lib/api/client";
 import { useState } from "react";
-import { ALL_DAY, TimeWindowField, timeWindowError, timeWindowPayload, type TimeWindowValue } from "../_components/TimeWindowField";
+import { ALL_DAY, TimeWindowField, timeWindowError, timeWindowPayload, type TimeWindowValue } from "@/components/writer/TimeWindowField";
 
 const WINDOW_ERROR_CODES = ["INVALID_TIME_WINDOW", "DEVOTIONAL_TIME_CONFLICT"];
 

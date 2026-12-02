@@ -1,12 +1,12 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { BookOpen, Check, Clock, Feather, HandHeart, Lock, Quote } from "lucide-react";
-import type { DevotionalSlot, HomeCard, ReaderHome } from "@/lib/api/types";
+import type { DevotionalSlot, HomeCard, HomeContentKind, HomeDevotionalCard, ReaderHome } from "@/lib/api/types";
 import { cn } from "@/lib/utils";
 import AudioButton from "./devotional/devotional/AudioButton";
 
 interface Step {
-  key: string;
+  key: HomeContentKind;
   label: string;
   title?: string;
   empty: string;
@@ -18,36 +18,49 @@ interface Step {
   time?: string;
   /** Linha extra do estado vazio (ex.: "Próximo às 18:00: Título"). */
   emptyHint?: string;
-  /** Agenda do dia do devocional por horário. */
+  /** Agenda do dia, quando o escritor usa horários para este tipo. */
   schedule?: DevotionalSlot[];
 }
 
 const timeRange = (startTime: string | null, endTime: string | null) =>
   startTime && endTime ? `${startTime} – ${endTime}` : undefined;
 
+const STEP_META: Record<HomeContentKind, { label: string; noun: string; scene: string; icon: LucideIcon }> = {
+  quote: { label: "Citação", noun: "Nenhuma citação", scene: "reader-scene-dusk", icon: Quote },
+  verse: { label: "Passagem", noun: "Nenhum versículo", scene: "reader-scene-night", icon: BookOpen },
+  devotional: { label: "Devocional", noun: "Nenhum devocional", scene: "reader-scene-dawn", icon: Feather },
+  prayer: { label: "Oração", noun: "Nenhuma oração", scene: "reader-scene-olive", icon: HandHeart },
+};
+
+/** Todos os tipos seguem o horário do escritor: item da faixa de agora, próxima faixa e agenda do dia. */
+function step(home: ReaderHome, key: HomeContentKind, item: HomeDevotionalCard | null, title: string | undefined): Step {
+  const meta = STEP_META[key];
+  const schedule = home.schedules?.[key] ?? (key === "devotional" ? home.devotionalSchedule : undefined) ?? [];
+  const next = home.nextItems?.[key] ?? (key === "devotional" ? home.nextDevotional : null) ?? null;
+  // Escritor com horários: fora das faixas não há item "agora", não "hoje".
+  const timed = schedule.length > 0 || !!next;
+  return {
+    key,
+    label: meta.label,
+    title,
+    empty: `${meta.noun} ${timed ? "neste horário" : "hoje"}`,
+    emptyHint: next?.startTime ? `Próximo às ${next.startTime}: ${next.title}` : undefined,
+    time: item ? timeRange(item.startTime ?? null, item.endTime ?? null) : undefined,
+    schedule,
+    href: `/reader/area/${key}/${item?.id}`,
+    scene: meta.scene,
+    icon: meta.icon,
+    item,
+  };
+}
+
 export function buildSteps(home: ReaderHome): Step[] {
   const { quote, verse, devotional, prayer } = home;
-  const schedule = home.devotionalSchedule ?? [];
-  const nextDevotional = home.nextDevotional ?? null;
-  // Escritor com horários: fora das faixas não há devocional "agora", não "hoje".
-  const timed = schedule.length > 0 || !!nextDevotional;
   return [
-    { key: "quote", label: "Citação", title: quote?.nameAuthor, empty: "Nenhuma citação hoje", href: `/reader/area/quote/${quote?.id}`, scene: "reader-scene-dusk", icon: Quote, item: quote },
-    { key: "verse", label: "Passagem", title: verse?.reference, empty: "Nenhum versículo hoje", href: `/reader/area/verse/${verse?.id}`, scene: "reader-scene-night", icon: BookOpen, item: verse },
-    {
-      key: "devotional",
-      label: "Devocional",
-      title: devotional?.title,
-      empty: timed ? "Nenhum devocional neste horário" : "Nenhum devocional hoje",
-      emptyHint: nextDevotional?.startTime ? `Próximo às ${nextDevotional.startTime}: ${nextDevotional.title}` : undefined,
-      time: devotional ? timeRange(devotional.startTime, devotional.endTime) : undefined,
-      schedule,
-      href: `/reader/area/devotional/${devotional?.id}`,
-      scene: "reader-scene-dawn",
-      icon: Feather,
-      item: devotional,
-    },
-    { key: "prayer", label: "Oração", title: prayer?.title, empty: "Nenhuma oração hoje", href: `/reader/area/prayer/${prayer?.id}`, scene: "reader-scene-olive", icon: HandHeart, item: prayer },
+    step(home, "quote", quote, quote?.nameAuthor),
+    step(home, "verse", verse, verse?.reference),
+    step(home, "devotional", devotional, devotional?.title),
+    step(home, "prayer", prayer, prayer?.title),
   ];
 }
 
@@ -80,7 +93,7 @@ export function DailyJourney({ steps }: { steps: Step[] }) {
         {steps.map((step, index) => (
           <li key={step.key} className="animate-glass-in" style={{ animationDelay: `${index * 70}ms` }}>
             <StepCard step={step} />
-            {step.schedule && step.schedule.length > 0 && <DaySchedule slots={step.schedule} />}
+            {step.schedule && step.schedule.length > 0 && <DaySchedule kind={step.key} icon={step.icon} slots={step.schedule} />}
           </li>
         ))}
       </ol>
@@ -149,10 +162,10 @@ function StepCard({ step }: { step: Step }) {
   );
 }
 
-/** Agenda do devocional por horário: passadas (concluídas no tempo), a atual em destaque e as próximas bloqueadas. */
-function DaySchedule({ slots }: { slots: DevotionalSlot[] }) {
+/** Agenda do dia por horário: passadas (concluídas no tempo), a atual em destaque e as próximas bloqueadas. */
+function DaySchedule({ kind, icon: Icon, slots }: { kind: HomeContentKind; icon: LucideIcon; slots: DevotionalSlot[] }) {
   return (
-    <ol aria-label="Devocionais do dia" className="mt-2 space-y-1.5 pl-3">
+    <ol aria-label={`${STEP_META[kind].label}: horários do dia`} className="mt-2 space-y-1.5 pl-3">
       {slots.map((slot) => {
         const time = `${slot.startTime} – ${slot.endTime}`;
         const content = (
@@ -171,7 +184,7 @@ function DaySchedule({ slots }: { slots: DevotionalSlot[] }) {
               ) : slot.status === "past" ? (
                 <span className="size-1.5 rounded-full bg-current" aria-hidden />
               ) : slot.status === "current" ? (
-                <Feather className="size-3.5" aria-hidden />
+                <Icon className="size-3.5" aria-hidden />
               ) : (
                 <Lock className="size-3" aria-hidden />
               )}
@@ -201,7 +214,7 @@ function DaySchedule({ slots }: { slots: DevotionalSlot[] }) {
         return (
           <li key={slot.id}>
             <Link
-              href={`/reader/area/devotional/${slot.id}`}
+              href={`/reader/area/${kind}/${slot.id}`}
               className={cn(
                 base,
                 "transition-colors",

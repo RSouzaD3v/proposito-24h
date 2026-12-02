@@ -71,10 +71,16 @@ export interface ReaderHome {
   devotionalSchedule: DevotionalSlot[];
   /** Próxima faixa de hoje (para "Próximo às 18:00"), ou null. */
   nextDevotional: NextDevotional | null;
-  prayer: HomeCard | null;
-  quote: HomeCard | null;
-  verse: HomeCard | null;
+  /** Versículo, frase e oração também podem ter faixa de horário (mesmas regras do devocional). */
+  prayer: HomeDevotionalCard | null;
+  quote: HomeDevotionalCard | null;
+  verse: HomeDevotionalCard | null;
+  /** Agenda e próxima faixa de cada tipo (APIs antigas não mandam). */
+  schedules?: Partial<Record<HomeContentKind, DevotionalSlot[]>>;
+  nextItems?: Partial<Record<HomeContentKind, NextDevotional | null>>;
 }
+
+export type HomeContentKind = "devotional" | "prayer" | "quote" | "verse";
 
 export interface LibraryBook {
   id: string;

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, Clock } from "lucide-react";
 
-/** Devocional com horário que ainda não começou (403 DEVOTIONAL_NOT_STARTED). */
+/** Conteúdo com horário que ainda não começou (403 DEVOTIONAL_NOT_STARTED / CONTENT_NOT_STARTED). */
 export function ScreenNotStarted({ message, backHref }: { message?: string; backHref: string }) {
   return (
     <div className="grid min-h-[70vh] place-items-center px-4 py-10">

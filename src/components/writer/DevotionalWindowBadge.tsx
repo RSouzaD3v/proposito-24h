@@ -2,7 +2,7 @@ import { Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatWindow, windowOf, type MinuteWindow } from "@/lib/devotional-window";
 
-/** Faixa de horário do devocional ("06:00 – 12:00") ou "Dia todo". */
+/** Faixa de horário do conteúdo (devocional, versículo, frase ou oração) ("06:00 – 12:00") ou "Dia todo". */
 export function DevotionalWindowBadge({ item, className }: { item: MinuteWindow; className?: string }) {
   const window = windowOf(item);
   return (

@@ -49,12 +49,15 @@ export const SectionsDaily = ({
     {
       value: "quotes",
       label: "Citações",
-      items: quotes,
+      items: [...quotes].sort(byDayThenStart),
       render: (raw) => {
         const item = raw as Quote;
         return (
           <div>
-            <span className="font-semibold">{item.nameAuthor}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-semibold">{item.nameAuthor}</span>
+              <DevotionalWindowBadge item={item} />
+            </div>
             <p className="text-gray-700">{truncate(item.content, 120)}</p>
             <p className="text-xs text-gray-500 mt-1">
               Data de exibição: {getDisplayDate(item)}
@@ -74,12 +77,15 @@ export const SectionsDaily = ({
     {
       value: "verses",
       label: "Versículos",
-      items: verses,
+      items: [...verses].sort(byDayThenStart),
       render: (raw) => {
         const item = raw as Verse;
         return (
           <div>
-            <span className="font-semibold">{item.reference}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-semibold">{item.reference}</span>
+              <DevotionalWindowBadge item={item} />
+            </div>
             <p className="text-gray-700">{truncate(item.content, 200)}</p>
             <p className="text-xs text-gray-500 mt-1">
               Data de exibição: {getDisplayDate(item)}
@@ -99,12 +105,15 @@ export const SectionsDaily = ({
     {
       value: "prayers",
       label: "Orações",
-      items: prayers,
+      items: [...prayers].sort(byDayThenStart),
       render: (raw) => {
         const item = raw as Prayer;
         return (
           <div>
-            <span className="font-semibold">{item.title}</span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-semibold">{item.title}</span>
+              <DevotionalWindowBadge item={item} />
+            </div>
             <p className="text-gray-700">{truncate(item.content, 200)}</p>
             <p className="text-xs text-gray-500 mt-1">
               Data de exibição: {getDisplayDate(item)}

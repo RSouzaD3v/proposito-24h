@@ -3,6 +3,8 @@ import S3Uploader from "@/components/S3Uploader";
 import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
 import { ButtonSpinner, LoadingState } from "@/components/ui/loading-state";
+import { TimeWindowField, useTimeWindow } from "@/components/writer/TimeWindowField";
+import { apiClient, errorMessage } from "@/lib/api/client";
 import { useEffect, useState } from "react";
 
 const TZ = "America/Sao_Paulo";
@@ -20,6 +22,9 @@ export default function QuoteEditPage({ params }: { params: Promise<{ quoteId: s
   const [loading, setLoading] = useState(false);
   const [loadingData, setLoadingData] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const timeWindow = useTimeWindow();
+  const loadTimeWindow = timeWindow.load;
 
   useEffect(() => {
     (async () => {
@@ -41,9 +46,10 @@ export default function QuoteEditPage({ params }: { params: Promise<{ quoteId: s
         date: dateStr, // já pronto para <input type="date">
       });
 
+      loadTimeWindow(data.quote);
       setLoadingData(false);
     })();
-  }, [params]);
+  }, [params, loadTimeWindow]);
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
     const { name, value } = e.target;
@@ -52,19 +58,16 @@ export default function QuoteEditPage({ params }: { params: Promise<{ quoteId: s
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setSuccess(false);
+    setSubmitError(null);
+    if (!timeWindow.validate()) return;
     setLoading(true);
     try {
       const { quoteId } = await params;
-      const res = await fetch(`/api/v1/writer/daily/quote/${quoteId}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form), // form.date é "yyyy-MM-dd"
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.message || "Failed to save quote");
+      await apiClient("PUT", `/writer/daily/quote/${quoteId}`, { ...form, ...timeWindow.payload() });
       setSuccess(true);
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      if (!timeWindow.catchError(error)) setSubmitError(errorMessage(error, "Não foi possível salvar."));
     } finally {
       setLoading(false);
     }
@@ -127,6 +130,7 @@ export default function QuoteEditPage({ params }: { params: Promise<{ quoteId: s
             className="w-full border rounded px-3 py-2 focus:ring-2 focus:ring-blue-400"
           />
         </div>
+        <TimeWindowField value={timeWindow.value} onChange={timeWindow.change} error={timeWindow.error} subject="esta frase" />
 
         {/* Imagem (opcional) */}
         <div>
@@ -150,6 +154,11 @@ export default function QuoteEditPage({ params }: { params: Promise<{ quoteId: s
           {loading ? "Salvando..." : "Salvar Citação"}
         </Button>
 
+        {submitError && (
+          <div role="alert" className="text-red-600 text-center font-medium mt-2">
+            {submitError}
+          </div>
+        )}
         {success && <div className="text-green-600 text-center font-medium mt-2">Citação salva com sucesso!</div>}
       </form>
     </div>

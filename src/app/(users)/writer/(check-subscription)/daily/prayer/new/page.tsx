@@ -4,6 +4,8 @@ import S3AudioUploader from "@/components/S3UploaderAudio";
 import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
 import { ButtonSpinner } from "@/components/ui/loading-state";
+import { TimeWindowField, useTimeWindow } from "@/components/writer/TimeWindowField";
+import { apiClient, errorMessage } from "@/lib/api/client";
 import { useState } from "react";
 
 export default function PrayerNewPage() {
@@ -17,6 +19,8 @@ export default function PrayerNewPage() {
     });
     const [loading, setLoading] = useState(false);
     const [success, setSuccess] = useState(false);
+    const [submitError, setSubmitError] = useState<string | null>(null);
+    const timeWindow = useTimeWindow();
 
     function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
         setForm({ ...form, [e.target.name]: e.target.value });
@@ -24,27 +28,18 @@ export default function PrayerNewPage() {
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
+        setSuccess(false);
+        setSubmitError(null);
+        if (!timeWindow.validate()) return;
         setLoading(true);
 
         try {
-            const response = await fetch("/api/v1/writer/daily/prayer", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify(form),
-            });
-
-            if (!response.ok) {
-                throw new Error("Failed to create quote");
-            }
-
-            const data = await response.json();
-            console.log("Prayer created successfully:", data);
+            await apiClient("POST", "/writer/daily/prayer", { ...form, ...timeWindow.payload() });
             setSuccess(true);
+            timeWindow.reset();
             setForm({ content: "", title: "", imageUrl: "", audioUrl: "", referenceDay: 1, date: new Date().toISOString().split("T")[0] });
         } catch (error) {
-            console.error("Error creating prayer:", error);
+            if (!timeWindow.catchError(error)) setSubmitError(errorMessage(error, "Não foi possível salvar."));
         } finally {
             setLoading(false);
         }
@@ -114,6 +109,7 @@ export default function PrayerNewPage() {
                         className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
                     />
                 </div>
+                <TimeWindowField value={timeWindow.value} onChange={timeWindow.change} error={timeWindow.error} subject="esta oração" />
 
                                 <div>
                     <label className="block text-sm font-medium mb-1" htmlFor="imageUrl">
@@ -162,6 +158,11 @@ export default function PrayerNewPage() {
                     {loading && <ButtonSpinner />}
                     {loading ? "Salvando..." : "Salvar Oração"}
                 </Button>
+                {submitError && (
+                  <div role="alert" className="text-red-600 text-center font-medium mt-2">
+                    {submitError}
+                  </div>
+                )}
                 {success && (
                     <div className="text-green-600 text-center font-medium mt-2">
                         Oração criada com sucesso!

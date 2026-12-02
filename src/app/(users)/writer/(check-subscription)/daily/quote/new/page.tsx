@@ -3,6 +3,8 @@ import S3Uploader from "@/components/S3Uploader";
 import { BackButton } from "@/components/ui/back-button";
 import { Button } from "@/components/ui/button";
 import { ButtonSpinner } from "@/components/ui/loading-state";
+import { TimeWindowField, useTimeWindow } from "@/components/writer/TimeWindowField";
+import { apiClient, errorMessage } from "@/lib/api/client";
 import { useState } from "react";
 
 const TZ = "America/Sao_Paulo";
@@ -19,6 +21,8 @@ export default function QuoteNewPage() {
   });
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const timeWindow = useTimeWindow();
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
     const { name, value } = e.target;
@@ -27,16 +31,14 @@ export default function QuoteNewPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    setSuccess(false);
+    setSubmitError(null);
+    if (!timeWindow.validate()) return;
     setLoading(true);
     try {
-      const res = await fetch("/api/v1/writer/daily/quote", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error || "Failed to create quote");
+      await apiClient("POST", "/writer/daily/quote", { ...form, ...timeWindow.payload() });
       setSuccess(true);
+      timeWindow.reset();
       setForm({
         nameAuthor: "",
         content: "",
@@ -45,8 +47,8 @@ export default function QuoteNewPage() {
         referenceDay: 1,
         date: todayStr,
       });
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      if (!timeWindow.catchError(error)) setSubmitError(errorMessage(error, "Não foi possível salvar."));
     } finally {
       setLoading(false);
     }
@@ -128,6 +130,7 @@ export default function QuoteNewPage() {
             className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400"
           />
         </div>
+        <TimeWindowField value={timeWindow.value} onChange={timeWindow.change} error={timeWindow.error} subject="esta frase" />
 
         <div>
           <label className="block text-sm font-medium mb-1" htmlFor="image">Escolher imagem (opcional)</label>
@@ -170,6 +173,11 @@ export default function QuoteNewPage() {
           {loading ? "Salvando..." : "Salvar Citação"}
         </Button>
 
+        {submitError && (
+          <div role="alert" className="text-red-600 text-center font-medium mt-2">
+            {submitError}
+          </div>
+        )}
         {success && <div className="text-green-600 text-center font-medium mt-2">Citação criada com sucesso!</div>}
       </form>
     </div>
