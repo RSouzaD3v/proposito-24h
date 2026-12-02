@@ -23,6 +23,12 @@ export default function WritersMarketplaceLayout({ children }: { children: React
             <Link href="/bible-nvi" className={footerLink}>
               Bíblia
             </Link>
+            <Link href="/privacidade" className={footerLink}>
+              Privacidade
+            </Link>
+            <Link href="/termos" className={footerLink}>
+              Termos
+            </Link>
           </nav>
         </div>
       </footer>

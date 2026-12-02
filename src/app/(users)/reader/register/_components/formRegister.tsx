@@ -123,11 +123,11 @@ export function ReaderRegister({ writer }: { writer?: { slug?: string } }) {
         />
         <Label htmlFor="agree" className="block text-[13px] font-normal leading-snug text-[var(--liquid-muted)]">
           Li e concordo com a{" "}
-          <a href="/privacy" className={authLinkClass}>
+          <a href="/privacidade" className={authLinkClass}>
             Política de Privacidade
           </a>{" "}
           e os{" "}
-          <a href="/terms" className={authLinkClass}>
+          <a href="/termos" className={authLinkClass}>
             Termos de Uso
           </a>
           .

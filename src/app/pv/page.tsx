@@ -338,9 +338,9 @@ export default function LandingProposito24h() {
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-4 px-4 md:flex-row md:justify-between">
           <p>© {new Date().getFullYear()} Proposito24h — Todos os direitos reservados.</p>
           <div className="flex items-center gap-1">
-            <Button asChild variant="ghost" size="sm" className="rounded-full text-muted-foreground"><a href="#">Política de Privacidade</a></Button>
+            <Button asChild variant="ghost" size="sm" className="rounded-full text-muted-foreground"><a href="/privacidade">Política de Privacidade</a></Button>
             <Separator orientation="vertical" className="h-4" />
-            <Button asChild variant="ghost" size="sm" className="rounded-full text-muted-foreground"><a href="#">Aviso Legal</a></Button>
+            <Button asChild variant="ghost" size="sm" className="rounded-full text-muted-foreground"><a href="/termos">Termos de Uso</a></Button>
           </div>
         </div>
       </footer>

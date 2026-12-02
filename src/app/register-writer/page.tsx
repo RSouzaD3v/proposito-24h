@@ -368,6 +368,17 @@ export default function RegistrarEscritorPage() {
           <AuthSubmit loading={loading} loadingLabel="Criando plataforma…">
             Criar minha plataforma
           </AuthSubmit>
+          <p className="text-center text-[13px] leading-snug text-[var(--liquid-muted)]">
+            Ao criar a plataforma, você concorda com os{" "}
+            <Link href="/termos" className={authLinkClass}>
+              Termos de Uso
+            </Link>{" "}
+            e a{" "}
+            <Link href="/privacidade" className={authLinkClass}>
+              Política de Privacidade
+            </Link>
+            .
+          </p>
         </div>
       </form>
     </AuthShell>

@@ -1,4 +1,4 @@
-import { CircleHelp, CreditCard, Sparkles } from "lucide-react";
+import { CircleHelp, CreditCard, ShieldCheck, Sparkles } from "lucide-react";
 import { BackButton } from "@/components/ui/back-button";
 import { apiGetOrNull } from "@/lib/api/server";
 import type { ReaderProfile } from "@/lib/api/types";
@@ -99,6 +99,12 @@ export default async function SettingsPage() {
 
         <SettingsGroup title="Segurança">
           <ChangePassword />
+          <SettingsLink
+            href="/reader/area/settings/privacy"
+            icon={ShieldCheck}
+            title="Privacidade e dados"
+            description="Baixar seus dados, políticas e excluir conta"
+          />
         </SettingsGroup>
 
         <SettingsGroup title="Ajuda">
