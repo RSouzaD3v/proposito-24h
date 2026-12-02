@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
+import RestartGameButton from "./RestartGameButton";
 
 interface Word {
   word: string;
@@ -213,6 +214,9 @@ export default function WordConnectPlay(props: WordConnectPlayProps) {
           ))}
         </div>
       </Card>
+
+      {/* Recomeçar do nível 1 */}
+      {props.currentLevel > 1 && <RestartGameButton slug={props.slug} />}
 
       {/* Complete */}
       {completed && (

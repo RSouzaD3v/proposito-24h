@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { redirect, notFound } from "next/navigation";
 import { authOptions } from "@/lib/authOption";
 
+import RestartGameButton from "./_components/RestartGameButton";
 import WordConnectPlay from "./_components/WordConnectPlay";
 
 interface PageProps {
@@ -33,6 +34,7 @@ export default async function GamePlayPage({ params }: PageProps) {
           <p className="text-muted-foreground">
             Você concluiu todos os níveis deste jogo.
           </p>
+          <RestartGameButton slug={slug} variant="default" className="mx-auto w-64" />
         </div>
       </div>
     );
