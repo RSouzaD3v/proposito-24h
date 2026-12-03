@@ -20,7 +20,7 @@ export default function WritersMarketplaceLayout({ children }: { children: React
             <Link href="/register-writer" className={footerLink}>
               Sou escritor
             </Link>
-            <Link href="/bible-nvi" className={footerLink}>
+            <Link href="/bible-onbv" className={footerLink}>
               Bíblia
             </Link>
             <Link href="/privacidade" className={footerLink}>

@@ -34,7 +34,7 @@ export const READER_TOUR_STEPS: TourStep[] = [
   {
     target: "nav-bible",
     title: "Bíblia",
-    body: "A Bíblia completa em NVI e ACF. Busque passagens, marque destaques e peça ao chat bíblico a explicação de um versículo.",
+    body: "A Bíblia completa na Nova Bíblia Viva e na Bíblia Livre. Busque passagens, marque destaques e peça ao chat bíblico a explicação de um versículo.",
   },
   {
     target: "nav-journal",

@@ -95,7 +95,7 @@ export default async function NotFound() {
       <footer className="mx-auto flex w-full max-w-5xl flex-col items-center justify-between gap-3 px-5 pb-6 text-sm text-white/70 sm:flex-row sm:px-8">
         <span>{brandName}</span>
         <nav className="flex gap-5" aria-label="Rodapé">
-          <a href={`${base}/bible-nvi`} className="inline-flex items-center gap-1.5 transition-colors hover:text-white">
+          <a href={`${base}/bible-onbv`} className="inline-flex items-center gap-1.5 transition-colors hover:text-white">
             <BookOpen className="size-4" aria-hidden /> Bíblia
           </a>
           <a href={`${siteUrl()}/register-writer`} className="transition-colors hover:text-white">

@@ -63,8 +63,8 @@ export const READER_DOCS: DocSection[] = [
       {
         id: "biblia",
         title: "Ler a Bíblia",
-        summary: "No menu Bíblia, escolha o livro e o capítulo. Estão disponíveis as versões NVI e ACF.",
-        link: { href: "/reader/area/bible-nvi", label: "Abrir Bíblia" },
+        summary: "No menu Bíblia, escolha o livro e o capítulo. Estão disponíveis a Nova Bíblia Viva (ONBV) e a Bíblia Livre (BLIVRE).",
+        link: { href: "/reader/area/bible-onbv", label: "Abrir Bíblia" },
       },
       {
         id: "caderno",

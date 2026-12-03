@@ -149,7 +149,7 @@ export function WidgetVerseDialog({
   versions: BibleVersion[];
 }) {
   const router = useRouter();
-  const defaultVersion = versions.find((version) => version.code === "NVI")?.code ?? versions[0]?.code ?? "";
+  const defaultVersion = versions.find((version) => version.code === "ONBV")?.code ?? versions[0]?.code ?? "";
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<Form>(() => initialForm(item, defaultVersion));
   const [chapters, setChapters] = useState<number[]>([]);

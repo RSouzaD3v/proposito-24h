@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CalendarCheck, Highlighter } from "lucide-react";
 import { getBooks } from "@/lib/bible";
+import { BibleCredits } from "./BibleCredits";
 import { BibleTopBar, VersionSwitch } from "./BibleChrome";
 import { BibleSearchBox } from "./BibleSearchBox";
 import { BookBrowser } from "./BookBrowser";
@@ -41,6 +42,8 @@ export async function BibleHome({ version }: { version: BibleVersionCode }) {
       <div className="mt-9">
         <BookBrowser version={version} books={books} />
       </div>
+
+      <BibleCredits className="mt-10 border-t border-[var(--border)] pt-6" />
     </>
   );
 }

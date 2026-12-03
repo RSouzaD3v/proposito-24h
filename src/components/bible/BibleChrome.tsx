@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { BibleVersionCode } from "./bible-books";
+import { VERSIONS, type BibleVersionCode } from "./bible-books";
 
-/** Alterna entre NVI e ACF mantendo o leitor no mesmo ponto do texto. */
+/** Alterna entre as versões liberadas mantendo o leitor no mesmo ponto do texto. */
 export function VersionSwitch({
   current,
   hrefFor,
@@ -16,13 +16,14 @@ export function VersionSwitch({
 }) {
   return (
     <nav aria-label="Versão da Bíblia" className={cn("flex shrink-0 rounded-xl bg-[var(--muted)] p-1", className)}>
-      {(["NVI", "ACF"] as const).map((version) => {
+      {VERSIONS.map(({ code: version, name }) => {
         const active = version === current;
         return (
           <Link
             key={version}
             href={hrefFor(version)}
             aria-current={active ? "page" : undefined}
+            title={name}
             className={cn(
               "rounded-lg px-2.5 py-1 text-xs font-bold transition",
               active

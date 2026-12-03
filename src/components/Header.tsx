@@ -36,7 +36,7 @@ export const Header = ({
               </Link>
             </>
           )}
-          <Link href="/bible-nvi" className={linkClass}>
+          <Link href="/bible-onbv" className={linkClass}>
             Bíblia
           </Link>
           <Link

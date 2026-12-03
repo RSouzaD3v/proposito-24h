@@ -1,10 +1,44 @@
-export type BibleVersionCode = "NVI" | "ACF";
+export type BibleVersionCode = "ONBV" | "BLIVRE" | "NVI" | "ACF";
 export type BibleBookInfo = { abbrev: string; name: string; order: number };
 
-export const VERSIONS: { code: BibleVersionCode; name: string }[] = [
-  { code: "NVI", name: "Nova Versão Internacional" },
-  { code: "ACF", name: "Almeida Corrigida Fiel" },
+type VersionInfo = { code: BibleVersionCode; name: string; enabled: boolean; credit?: string; license?: { label: string; url: string } };
+
+/**
+ * NVI e ACF estão sem licença: ficam desligadas (o texto continua no banco e as rotas existem).
+ * Para religar uma delas: enabled: true aqui, active = true em BibleVersion e remover o
+ * redirecionamento correspondente em next.config.ts.
+ */
+export const ALL_VERSIONS: VersionInfo[] = [
+  {
+    code: "ONBV",
+    name: "Nova Bíblia Viva",
+    enabled: true,
+    credit:
+      "Biblica® Open Nova Bíblia Viva™, Copyright © 2007, 2010 by Biblica, Inc. “Biblica” é uma marca registrada de Biblica, Inc. Usado com permissão.",
+    license: { label: "CC BY-SA 4.0", url: "https://creativecommons.org/licenses/by-sa/4.0/deed.pt_BR" },
+  },
+  {
+    code: "BLIVRE",
+    name: "Bíblia Livre",
+    enabled: true,
+    credit:
+      "Bíblia Livre (BLIVRE), © Diego Santos, Mario Sérgio e Marco Teles, 2018. Texto adaptado: os colchetes que marcam palavras acrescentadas pelos tradutores foram removidos.",
+    license: { label: "CC BY 4.0 Brasil", url: "https://creativecommons.org/licenses/by/4.0/br/" },
+  },
+  { code: "NVI", name: "Nova Versão Internacional", enabled: false },
+  { code: "ACF", name: "Almeida Corrigida Fiel", enabled: false },
 ];
+
+/** Versões que o leitor pode escolher. */
+export const VERSIONS = ALL_VERSIONS.filter((version) => version.enabled);
+export const DEFAULT_VERSION: BibleVersionCode = "ONBV";
+
+/** Leva uma versão desligada (ex.: "NVI" salva no navegador) para a equivalente liberada. */
+export function availableVersion(code: string | null | undefined): BibleVersionCode {
+  const upper = (code ?? "").toUpperCase();
+  if (VERSIONS.some((version) => version.code === upper)) return upper as BibleVersionCode;
+  return upper === "ACF" ? "BLIVRE" : DEFAULT_VERSION;
+}
 
 export const biblePath = (version: BibleVersionCode, ...parts: (string | number)[]) =>
   [`/reader/area/bible-${version.toLowerCase()}`, ...parts.map((part) => encodeURIComponent(String(part)))].join("/");
@@ -116,7 +150,7 @@ export const FONT_SIZE_KEY = "bible:font-size";
 export function readLastRead(): LastRead | null {
   try {
     const value = JSON.parse(localStorage.getItem(LAST_READ_KEY) ?? "null");
-    return value && typeof value.abbrev === "string" ? value : null;
+    return value && typeof value.abbrev === "string" ? { ...value, version: availableVersion(value.version) } : null;
   } catch {
     return null;
   }

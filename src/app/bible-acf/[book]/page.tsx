@@ -18,7 +18,7 @@ export default async function BookChaptersPage({ params }: { params: Promise<Rou
   const b = await getBookByAbbrev(book);
   if (!b) return <div className="text-red-600">Livro não encontrado.</div>;
 
-  const chapters = await getChaptersOfBook(book);
+  const chapters = await getChaptersOfBook(book, "ACF");
 
   return (
     <section className="min-h-screen">

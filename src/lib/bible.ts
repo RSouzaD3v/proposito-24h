@@ -41,11 +41,11 @@ export function getBookByAbbrev(abbrev: string) {
   return request<Book>(`/books/${encodeURIComponent(abbrev)}`);
 }
 
-export async function getChaptersOfBook(abbrev: string, versionCode = "ACF") {
+export async function getChaptersOfBook(abbrev: string, versionCode = "ONBV") {
   return (await request<number[]>(`/${versionCode}/${encodeURIComponent(abbrev)}`)) ?? [];
 }
 
-export function getChapter(abbrev: string, chapter: number, versionCode = "ACF") {
+export function getChapter(abbrev: string, chapter: number, versionCode = "ONBV") {
   return Number.isInteger(chapter) && chapter > 0
     ? request<ChapterData>(`/${versionCode}/${encodeURIComponent(abbrev)}/${chapter}`)
     : Promise.resolve(null);
@@ -56,12 +56,12 @@ export function searchBible(versionCode: string, query: string, page = 1) {
   return request<SearchResult>(`/search?${params}`, 3600);
 }
 
-export async function getVerses(abbrev: string, chapter: number, versionCode = "ACF") {
+export async function getVerses(abbrev: string, chapter: number, versionCode = "ONBV") {
   const data = await getChapter(abbrev, chapter, versionCode);
   return { book: (data?.book ?? null) as any, verses: (data?.verses ?? []) as any[] };
 }
 
-export async function getPrevNextChapter(abbrev: string, chapter: number, versionCode = "ACF") {
+export async function getPrevNextChapter(abbrev: string, chapter: number, versionCode = "ONBV") {
   const data = await getChapter(abbrev, chapter, versionCode);
   return { prev: data?.prev ?? null, next: data?.next ?? null };
 }

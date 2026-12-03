@@ -89,7 +89,7 @@ function Footer({ name, showDocs }: { name: string; showDocs?: boolean }) {
               Documentação
             </Link>
           )}
-          <Link href="/bible-nvi" className="inline-flex h-9 items-center rounded-full border border-[var(--border)] px-4 font-medium transition-colors hover:bg-[var(--muted)] hover:text-[var(--liquid-ink)]">
+          <Link href="/bible-onbv" className="inline-flex h-9 items-center rounded-full border border-[var(--border)] px-4 font-medium transition-colors hover:bg-[var(--muted)] hover:text-[var(--liquid-ink)]">
             Bíblia
           </Link>
           <Link href="/privacidade" className="inline-flex h-9 items-center rounded-full border border-[var(--border)] px-4 font-medium transition-colors hover:bg-[var(--muted)] hover:text-[var(--liquid-ink)]">

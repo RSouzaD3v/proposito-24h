@@ -18,10 +18,10 @@ export default async function ChapterVersesPage({ params }: { params: Promise<Ro
   const { book, chapter } = await params;
   const cap = Number(chapter);
 
-  const { book: b, verses } = await getVerses(book, cap);
+  const { book: b, verses } = await getVerses(book, cap, "ACF");
   if (!b) return <div className="text-red-600">Livro não encontrado.</div>;
 
-  const nav = await getPrevNextChapter(book, cap);
+  const nav = await getPrevNextChapter(book, cap, "ACF");
 
   return (
     <section className="min-h-screen">

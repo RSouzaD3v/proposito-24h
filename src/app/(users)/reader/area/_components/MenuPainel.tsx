@@ -11,7 +11,7 @@ const ITEMS = [
     name: "Bíblia",
     tour: "nav-bible",
     icon: BookOpen,
-    link: "/reader/area/bible-nvi",
+    link: "/reader/area/bible-onbv",
     match: (path: string) => path.startsWith("/reader/area/bible-"),
   },
   {

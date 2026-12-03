@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, BookOpenText, Check, PartyPopper } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { biblePath, parsePassage, readLastRead, type BibleBookInfo, type BibleVersionCode } from "@/components/bible/bible-books";
+import { DEFAULT_VERSION, biblePath, parsePassage, readLastRead, type BibleBookInfo, type BibleVersionCode } from "@/components/bible/bible-books";
 
 type Day = { id: string; dayNumber: number; passages: string };
 type Filter = "pending" | "done" | "all";
@@ -73,7 +73,7 @@ export default function PlanClient({
   const [completed, setCompleted] = useState<Set<string>>(() => new Set(completedInitial));
   const [filter, setFilter] = useState<Filter>("pending");
   const [toast, setToast] = useState<{ text: string; undo?: () => void } | null>(null);
-  const [version, setVersion] = useState<BibleVersionCode>("NVI");
+  const [version, setVersion] = useState<BibleVersionCode>(DEFAULT_VERSION);
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   // Os links de capítulo seguem a versão que o leitor usou por último.
