@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { WebOnly } from "@/lib/app-mode";
 import { controllerLine, LEGAL } from "@/lib/legal";
 import { Item, LegalDoc, linkClass, List, Mail, Section, Table } from "../_components/LegalDoc";
 
@@ -181,7 +182,11 @@ export default function PrivacyPage() {
         <p>Você faz quase tudo sozinho, sem precisar pedir:</p>
         <List>
           <Item label="No site">
-            em <Link href="/reader/area/settings/privacy" className={linkClass}>Configurações › Privacidade e dados</Link>: baixar
+            em <WebOnly fallback="Configurações › Privacidade e dados">
+              <Link href="/reader/area/settings/privacy" className={linkClass}>
+                Configurações › Privacidade e dados
+              </Link>
+            </WebOnly>: baixar
             seus dados e excluir a conta.
           </Item>
           <Item label="No app">na tela Perfil: corrigir nome e WhatsApp (Contato), ajustar notificações, ver estas políticas e excluir a conta.</Item>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { WebOnly } from "@/lib/app-mode";
 import { LEGAL } from "@/lib/legal";
 import { Item, LegalDoc, linkClass, List, Mail, Section } from "../_components/LegalDoc";
 
@@ -33,9 +34,11 @@ export default function DeleteAccountPage() {
         <List>
           <Item>
             Entre na sua conta e abra{" "}
-            <Link href="/reader/area/settings/privacy" className={linkClass}>
-              Configurações › Privacidade e dados
-            </Link>
+            <WebOnly fallback="Configurações › Privacidade e dados">
+              <Link href="/reader/area/settings/privacy" className={linkClass}>
+                Configurações › Privacidade e dados
+              </Link>
+            </WebOnly>
             .
           </Item>
           <Item>Toque em Excluir conta, digite sua senha e confirme.</Item>

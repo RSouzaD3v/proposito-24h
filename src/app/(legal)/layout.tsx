@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { WebOnly } from "@/lib/app-mode";
 import { LEGAL } from "@/lib/legal";
 
 const LINKS = [
@@ -18,14 +19,17 @@ export default function LegalLayout({ children }: Readonly<{ children: React.Rea
     <div className="reader-premium min-h-screen bg-[var(--reader-bg)] text-[var(--liquid-ink)]">
       <header className="border-b border-[var(--border)]">
         <div className="mx-auto flex max-w-3xl items-center gap-4 px-5 py-4 sm:px-8">
-          <Link
-            href="/"
-            className="flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[var(--liquid-muted)] transition-colors hover:text-[var(--liquid-ink)]"
-          >
-            <ArrowLeft className="size-4" aria-hidden />
-            Início
-          </Link>
-          <span className="h-5 w-px shrink-0 bg-[var(--border)]" aria-hidden />
+          {/* Aberto pelo app (?app=1): sem link para a página inicial, que mostra planos. */}
+          <WebOnly>
+            <Link
+              href="/"
+              className="flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[var(--liquid-muted)] transition-colors hover:text-[var(--liquid-ink)]"
+            >
+              <ArrowLeft className="size-4" aria-hidden />
+              Início
+            </Link>
+            <span className="h-5 w-px shrink-0 bg-[var(--border)]" aria-hidden />
+          </WebOnly>
           <span className="flex min-w-0 items-center gap-2">
             <Image src="/AppImages/ios/192.png" alt="" width={32} height={32} className="size-8 rounded-lg" />
             <span className="truncate text-sm font-bold">{LEGAL.appName}</span>

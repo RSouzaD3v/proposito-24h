@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronDown, Search } from "lucide-react";
+import { WebOnly } from "@/lib/app-mode";
 import type { DocSection, DocTopic } from "../_content";
 
 const normalize = (text: string) =>
@@ -50,14 +51,17 @@ function Topic({
           </ol>
         )}
         {topic.note && <p className="rounded-xl bg-[var(--muted)]/60 px-3.5 py-2.5 text-sm">{topic.note}</p>}
+        {/* Dentro do app, sem atalhos para a área logada do site (onde ficam os planos). */}
         {topic.link && (
-          <Link
-            href={topic.link.href}
-            className="inline-flex h-9 w-fit items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--reader-surface)] px-4 text-sm font-bold text-[var(--liquid-ink)] transition-colors hover:bg-[var(--muted)]"
-          >
-            {topic.link.label}
-            <ArrowRight className="size-3.5" aria-hidden />
-          </Link>
+          <WebOnly>
+            <Link
+              href={topic.link.href}
+              className="inline-flex h-9 w-fit items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--reader-surface)] px-4 text-sm font-bold text-[var(--liquid-ink)] transition-colors hover:bg-[var(--muted)]"
+            >
+              {topic.link.label}
+              <ArrowRight className="size-3.5" aria-hidden />
+            </Link>
+          </WebOnly>
         )}
       </div>
     </details>

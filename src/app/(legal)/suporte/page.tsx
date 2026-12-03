@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { WebOnly } from "@/lib/app-mode";
 import { LEGAL } from "@/lib/legal";
 import { Item, LegalDoc, linkClass, List, Mail, Section } from "../_components/LegalDoc";
 
@@ -47,13 +48,23 @@ export default function SupportPage() {
       </Section>
 
       <Section id="assinatura" title="Assinatura e pagamentos">
-        <p>
-          A assinatura é feita e gerenciada pelo site. Para ver a situação, os recibos ou cancelar, entre na sua conta em{" "}
-          <Link href="/reader/area" className={linkClass}>
-            devotionalapp.com.br
-          </Link>
-          . No app, a tela Perfil › Minha assinatura mostra se ela está ativa.
-        </p>
+        {/* Aberta pelo app, a página não indica onde assinar nem leva ao site (App Store 3.1.1). */}
+        <WebOnly
+          fallback={
+            <p>
+              No app, a tela Perfil › Minha assinatura mostra se a sua assinatura está ativa e até quando. Para dúvidas sobre cobranças,
+              recibos ou cancelamento, escreva para <Mail support />.
+            </p>
+          }
+        >
+          <p>
+            A assinatura é feita e gerenciada pelo site. Para ver a situação, os recibos ou cancelar, entre na sua conta em{" "}
+            <Link href="/reader/area" className={linkClass}>
+              devotionalapp.com.br
+            </Link>
+            . No app, a tela Perfil › Minha assinatura mostra se ela está ativa.
+          </p>
+        </WebOnly>
         <p>
           Pagou e o conteúdo não liberou? Escreva para <Mail support /> com o comprovante.
         </p>
@@ -79,15 +90,17 @@ export default function SupportPage() {
         </List>
       </Section>
 
-      <Section id="escritores" title="Para escritores">
-        <p>
-          Dúvidas sobre publicação, recebimentos e a sua página estão na{" "}
-          <Link href="/docs/escritor" className={linkClass}>
-            Central de ajuda do escritor
-          </Link>
-          . Para o resto, fale com <Mail support />.
-        </p>
-      </Section>
+      <WebOnly>
+        <Section id="escritores" title="Para escritores">
+          <p>
+            Dúvidas sobre publicação, recebimentos e a sua página estão na{" "}
+            <Link href="/docs/escritor" className={linkClass}>
+              Central de ajuda do escritor
+            </Link>
+            . Para o resto, fale com <Mail support />.
+          </p>
+        </Section>
+      </WebOnly>
 
       <Section id="privacidade" title="Privacidade e conta">
         <List>
