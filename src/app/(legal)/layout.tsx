@@ -7,6 +7,7 @@ const LINKS = [
   { href: "/privacidade", label: "Privacidade" },
   { href: "/termos", label: "Termos de uso" },
   { href: "/excluir-conta", label: "Excluir conta" },
+  { href: "/suporte", label: "Suporte" },
 ];
 
 const footerLink =

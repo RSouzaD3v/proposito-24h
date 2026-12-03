@@ -3,7 +3,7 @@ import { siteUrl } from "@/lib/site-url";
 export const dynamic = "force-dynamic";
 
 // Páginas públicas da plataforma; a vitrine de escritores é a porta de entrada de quem chega sem escritor.
-const PUBLIC_PATHS = ["/", "/escritores", "/docs", "/docs/leitor", "/docs/escritor", "/privacidade", "/termos", "/excluir-conta"];
+const PUBLIC_PATHS = ["/", "/escritores", "/docs", "/docs/leitor", "/docs/escritor", "/privacidade", "/termos", "/excluir-conta", "/suporte"];
 
 export async function GET() {
   const base = siteUrl();
